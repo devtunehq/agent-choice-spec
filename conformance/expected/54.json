@@ -1,0 +1,29 @@
+{
+  "id": "54",
+  "verdicts": [
+    {
+      "repetition": "lab.example/run-1",
+      "product": "alder",
+      "metric": "keep.in_place",
+      "verdict": "ineligible"
+    },
+    {
+      "repetition": "lab.example/run-1",
+      "product": "alder",
+      "metric": "integrate.implemented",
+      "verdict": "ineligible"
+    },
+    {
+      "repetition": "lab.example/run-1",
+      "product": "birch",
+      "metric": "integrate.implemented",
+      "verdict": "ineligible"
+    },
+    {
+      "repetition": "lab.example/run-2",
+      "product": "birch",
+      "metric": "integrate.implemented",
+      "verdict": "yes"
+    }
+  ]
+}

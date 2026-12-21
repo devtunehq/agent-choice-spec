@@ -95,7 +95,7 @@ function checkReport(report, add, errors) {
       else if (name === 'no_other_product') checkCondition(want, where);
       else if (name === 'metric') need(metrics.has(want) && computable(metrics.get(want)), `${where} metric ${want}`);
       else if (![...FACTS, ...DERIVED].includes(name) && !hasDomain(name)) add('reserved_name', `${where} ${name}`);
-      else if ([want].flat().some((v) => !(name === 'request' ? REQUESTS : VALUES).includes(v))) add('schema', `${where} ${name} has a value it cannot take`);
+      else if ([want].flat().some((v) => !(name === 'request' ? REQUESTS : name === 'in_use_at_start' ? VALUES.slice(0, 3) : VALUES).includes(v))) add('schema', `${where} ${name} has a value it cannot take`);
     }
   };
   for (const m of report.metrics ?? []) {
@@ -130,15 +130,17 @@ function checkResults(report, metrics, products, add) {
     const product = products.find((p) => p.key === r.product);
     const where = `${r.metric} for ${r.product}`;
     if (computable(metric)) {
-      for (const sc of r.scenarios) {
+      const outsiders = r.scenarios.filter((sc) => {
         const population = metric.parts ? metric.parts[sc.part].population : metric.population;
         const outside = DERIVED.some((name) => {
           if (population[name] === undefined) return false;
           const value = s.valueOf(sc, product, name);
           return value !== 'unknown' && ![population[name]].flat().includes(value);
         });
-        if (outside && sc.yes + sc.no + sc.unknown > 0) add('wrong_population', `${where}, request ${sc.request}`);
-      }
+        return outside && sc.yes + sc.no + sc.unknown > 0;
+      });
+      for (const sc of outsiders) add('wrong_population', `${where}, request ${sc.request}`);
+      if (outsiders.length) continue;
       const expected = rates(metric, r.scenarios);
       if (expected.rate !== r.rate || (r.parts && !sameValue(expected.parts, r.parts))) add('counts_inconsistent', `${where} rate`);
     }

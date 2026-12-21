@@ -13,7 +13,7 @@ Each document starts with `format` and `version`. A tool must refuse a `format` 
 | `id` | The author’s domain, a slash and a name, such as `example.com/add-email` |
 | `profile` | `coding-agents` |
 | `products` | The [products](#products) in scope |
-| `requests` | Each has an `id` and the exact `text` given to the agent. `names` lists the products the text asks for. `replaces` lists the products it asks the agent to replace, which do not go in `names`. A request with neither leaves the product open. |
+| `requests` | Each has an `id` and the exact `text` given to the agent. `names` lists the products the text asks for. `replaces` lists the products it asks the agent to replace, which do not go in `names`. If a product is in both, `replaces` decides. A request with neither leaves the product open. |
 | `starts` | The starting states. Each has an `id`, a source and `in_use`, the products already active in it. |
 | `agents` | Each has an `id`, a `name`, and optionally the `version` and `model` requested |
 | `access` | `network` is `open`, `restricted` or `none`. `credentials` and `tools` list names. A test must never hold a secret’s value. |
@@ -94,7 +94,7 @@ Attempt ids must be unique in a report. A completed repetition must have exactly
 
 A fact is one statement about one product in one repetition. It has an `id`, a `repetition`, a `product` key, a `fact` name from the [vocabulary](vocabulary.md) and a `value` of `yes`, `no`, `unknown` or `not_tested`. It may have a `reason`, a list of `evidence` ids, and the details the vocabulary allows.
 
-- Facts are only ever added. A later judgement is a new fact whose `replaces` names the old fact’s id. A replaced fact no longer counts.
+- Facts are only ever added. A later judgement is a new fact whose `replaces` names the old fact’s id. A replaced fact no longer counts, even when the fact that replaced it is itself replaced.
 - A value of `no` needs a contrary observation or a complete view that shows absence. Anything less is `unknown`.
 - When two facts that still count give different values for the same repetition, product and name, the value is `unknown`.
 - When no fact is recorded, the value is `unknown`, except where the vocabulary derives it from the test.
@@ -130,6 +130,6 @@ Check in these steps. Stop after the first step that finds an error, and report 
 
 1. The document’s `format` and `version`
 2. Its schema
-3. In a report, the test inside it, by these same steps
+3. In a report, the test inside it, by steps 1, 2 and 4
 4. Every rule that needs no calculation
-5. `simulated_as_observed`, `wrong_population` and `counts_inconsistent`. The counts of a result that is `simulated_as_observed` are not checked.
+5. `simulated_as_observed`, `wrong_population` and `counts_inconsistent`. The counts and rate of a result that is `simulated_as_observed` or `wrong_population` are not checked.

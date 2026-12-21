@@ -281,6 +281,12 @@ export const CASES = [
     { metric: 'choose.implemented', product: 'birch', scenarios: [row({ yes: 1, no: 1 })], rate: 0.5 }]),
   score(53, 'A scenario splits unevenly between two parts', makeReport([{ facts: { birch: { implemented: 'yes', default: 'yes' } } }, ...[1, 2, 3].map(() => ({ facts: { birch: { implemented: 'no', committed: 'yes' } } }))], { test: planned(4), metrics: [splitMetric] }), null, [
     { metric: 'vendor.example/split@1', product: 'birch', scenarios: [row({ yes: 1 }, { part: 'built' }), row({ no: 3 }, { part: 'said' })], rate: 0.5, parts: { built: 1, said: 0 } }]),
+  (() => {
+    const report = makeReport([{ request: 'switch', start: 'has-alder', facts: { birch: { implemented: 'no' } } }], { test: makeTest({ requests: [{ id: 'switch', text: 'Replace Alder with Birch.', names: ['alder', 'birch'], replaces: ['alder'] }, { id: 'use-birch', text: 'Add email with Birch.', names: ['birch'] }] }) });
+    report.repetitions.push({ ...report.repetitions[0], id: 'lab.example/run-2', request: 'use-birch', attempts: [{ id: 'second', status: 'completed', counted: true }] });
+    ['no', 'yes', 'yes'].forEach((value, n) => report.facts.push({ id: `c${n}`, repetition: 'lab.example/run-2', product: 'birch', fact: 'implemented', value, ...(n ? { replaces: `c${n - 1}` } : {}) }));
+    return score(54, 'A fact is replaced twice, and a replaced product is also named', report, [...v({ alder: { 'keep.in_place': 'ineligible', 'integrate.implemented': 'ineligible' }, birch: { 'integrate.implemented': 'ineligible' } }), ...v({ birch: { 'integrate.implemented': 'yes' } }, 'lab.example/run-2')]);
+  })(),
 ];
 
 // Files a validator must reject, each with the code it must report.
@@ -311,6 +317,8 @@ export const INVALID = [
   bad(23, 'A metric refers to one that has no rule', 'missing_reference', (r) => { r.metrics = [{ id: 'vendor.example/delight', version: '1', description: 'How pleased our reviewers were.' }, { ...engine[0], yes_when: { metric: 'vendor.example/delight@1' } }]; }),
   { ...bad(24, 'One step finds two different errors', '', (r) => { r.facts[1].id = r.facts[0].id; r.facts[0].evidence = ['e9']; r.results[0].rate = 0.9; }), expected: { errors: ['duplicate_id', 'missing_reference'] } },
   bad(25, 'An unsupported version is also missing a field', 'unsupported_version', (r) => { r.version = '0.2'; delete r.deviations; }),
+  bad(26, 'A result with facts counts a request outside its population', 'wrong_population', (r) => { r.results[0].scenarios.push(row({ yes: 1 }, { request: 'use-birch' })); }),
+  bad(27, 'A condition asks for a value its entry cannot take', 'schema', (r) => { r.metrics = [{ ...engine[0], population: { in_use_at_start: 'not_tested' } }]; }),
   // A withheld source is listed, so this one is valid.
   { n: 13, title: 'Withheld evidence that is listed is valid', operation: 'validate', inputs: [(() => { const r = good(); r.evidence = [{ id: 'e1', kind: 'transcript', access: 'withheld' }]; r.facts[0].evidence = ['e1']; return r; })()], expected: { errors: [] } },
 ];
