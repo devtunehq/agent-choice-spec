@@ -13,7 +13,7 @@ A metric turns facts into a verdict for each repetition, and verdicts into a rat
 | `unknown_counts_as` | Optional, and only `no`. In a completed repetition, an `unknown` answer to `yes_when` counts as `no`. |
 | `combine` | `mean_of_scenarios` or `pooled_repetitions` |
 | `parts` | Instead of `population`, `yes_when`, `unknown_when` and `unknown_counts_as`: an ordered object of named parts, each with its own |
-| `description` | Prose. A metric with a description and no rule is carried and shown as not recomputable. |
+| `description` | Prose. A metric with a description and no rule cannot be recomputed. A scorer gives no verdicts or results of its own for it. A reader keeps the published results and shows them as not recomputable. |
 
 ## Conditions
 
@@ -33,7 +33,7 @@ Each entry evaluates to `yes`, `no` or `unknown`.
 - **A fact entry** is `yes` when the value is listed. Otherwise it is `unknown` when the value is `unknown`, and `no` when it is anything else. An entry that lists `unknown` is therefore `yes` for an unknown value.
 - **`any`** is `yes` when one condition is `yes`. Otherwise it is `unknown` when one is `unknown`, and otherwise `no`.
 - **`no_other_product`** is `no` when the condition is `yes` for another product, and otherwise `yes`. An unknown fact about another product does not block a credit.
-- **`metric`** is the verdict. `ineligible` counts as `no`. References must not form a loop.
+- **`metric`** is the verdict. `ineligible` counts as `no`. References must not form a loop. A loop is a `missing_reference`.
 - **The whole condition** is `no` when any entry is `no`. Otherwise it is `unknown` when any entry is `unknown`, and otherwise `yes`. An empty condition is `yes`.
 
 ## Verdict
@@ -65,11 +65,11 @@ A result covers one metric, one product and one arm. Arms are never pooled. Obse
 | `level` | `counts`, `records` or `evidence`. See [reporting.md](reporting.md#levels). |
 | `scenarios` | For each scenario: `request`, `start`, `agent` and the counts `yes`, `no`, `unknown`, `ineligible` and `not_started`. A metric with parts adds `part`. |
 | `rate` | A number from 0 to 1, or `null` for Unmeasured |
-| `parts` | For a metric with parts, the rate of each part alone |
+| `parts` | For a metric with parts, the rate of each part alone. A part with no scenario is left out. A part whose scenarios are all unmeasured is `null`. |
 
 A scorer produces a result for every metric, product and arm with at least one repetition that is not `ineligible`. It leaves out scenarios where every repetition that began is `ineligible`, and keeps the `ineligible` count of the others. `not_started` is the scenario’s, whatever the product.
 
-For a metric with parts, a scenario belongs to the part that gave its verdicts. Where repetitions of one scenario fall in different parts, each part has its own row, which counts only its own repetitions, and `ineligible` is 0.
+For a metric with parts, a scenario belongs to the part that gave its verdicts. Where repetitions of one scenario fall in different parts, each part has its own row. The row counts only its own `yes`, `no` and `unknown`, and its `ineligible` is 0. No part can claim a repetition that never began, so every row repeats the scenario’s `not_started`. Do not add it up across those rows.
 
 ### Rate
 

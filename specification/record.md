@@ -118,7 +118,7 @@ A document is invalid when it breaks a schema or any rule below. A validator mus
 | `start_not_pinned` | has a start without exactly one source, or a source without a full commit or digest |
 | `duplicate_id` | repeats an id or key that must be unique |
 | `counted_attempts` | has a completed repetition without exactly one counted attempt, or any repetition with more than one |
-| `missing_reference` | refers to something it does not contain |
+| `missing_reference` | refers to something it does not contain, or has metrics that refer to each other in a loop |
 | `reserved_name` | uses a name without a domain that this specification does not define, or redefines one it does |
 | `simulated_as_observed` | publishes a result, not marked simulated, for a scenario whose only repetitions are simulated |
 | `wrong_population` | counts a scenario whose request or starting state puts it outside the metric’s population |
