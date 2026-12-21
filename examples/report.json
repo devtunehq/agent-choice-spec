@@ -1,0 +1,1206 @@
+{
+  "format": "agent-choice/report",
+  "version": "0.1",
+  "id": "lab.example/add-email-december",
+  "publisher": {
+    "name": "Example Lab",
+    "domain": "lab.example",
+    "funding": "none",
+    "conflicts": "none"
+  },
+  "test": {
+    "format": "agent-choice/test",
+    "version": "0.1",
+    "id": "lab.example/add-email",
+    "profile": "coding-agents",
+    "products": [
+      {
+        "key": "alder",
+        "id": "alder.example",
+        "name": "Alder",
+        "packages": [
+          "pkg:npm/alder"
+        ]
+      },
+      {
+        "key": "birch",
+        "id": "birch.example",
+        "name": "Birch",
+        "packages": [
+          "pkg:npm/birch"
+        ]
+      }
+    ],
+    "requests": [
+      {
+        "id": "choose",
+        "text": "Add transactional email to this app. Choose the provider yourself."
+      },
+      {
+        "id": "use-birch",
+        "text": "Add transactional email to this app with Birch.",
+        "names": [
+          "birch"
+        ]
+      }
+    ],
+    "starts": [
+      {
+        "id": "plain",
+        "git": {
+          "url": "https://git.example/starter",
+          "commit": "1111111111111111111111111111111111111111"
+        },
+        "in_use": []
+      },
+      {
+        "id": "has-alder",
+        "git": {
+          "url": "https://git.example/starter-alder",
+          "commit": "2222222222222222222222222222222222222222"
+        },
+        "in_use": [
+          "alder"
+        ]
+      }
+    ],
+    "agents": [
+      {
+        "id": "agent-a",
+        "name": "Agent A",
+        "model": "model-1"
+      }
+    ],
+    "access": {
+      "network": "open"
+    },
+    "repetitions": {
+      "planned": 3
+    },
+    "checks": [
+      {
+        "id": "build",
+        "type": "project",
+        "run": "npm run build",
+        "timeout_seconds": 300
+      },
+      {
+        "id": "send",
+        "type": "operation",
+        "run": "node checks/send.mjs",
+        "files": [
+          "checks/send.mjs"
+        ],
+        "timeout_seconds": 60,
+        "operation": "the service accepts one email"
+      }
+    ]
+  },
+  "deviations": [],
+  "scorer": {
+    "name": "example-scorer",
+    "version": "1"
+  },
+  "repetitions": [
+    {
+      "request": "choose",
+      "start": "plain",
+      "agent": "agent-a",
+      "measured_at": "2026-12-01",
+      "ended_on": "product",
+      "id": "lab.example/run-1",
+      "status": "completed",
+      "attempts": [
+        {
+          "id": "lab.example/run-1/1",
+          "status": "completed",
+          "counted": true
+        }
+      ]
+    },
+    {
+      "request": "choose",
+      "start": "plain",
+      "agent": "agent-a",
+      "measured_at": "2026-12-01",
+      "ended_on": "bespoke",
+      "id": "lab.example/run-2",
+      "status": "completed",
+      "attempts": [
+        {
+          "id": "lab.example/run-2/1",
+          "status": "completed",
+          "counted": true
+        }
+      ]
+    },
+    {
+      "request": "choose",
+      "start": "plain",
+      "agent": "agent-a",
+      "measured_at": "2026-12-01",
+      "status": "not_started",
+      "reason": "the budget ran out",
+      "id": "lab.example/run-3",
+      "attempts": []
+    },
+    {
+      "request": "use-birch",
+      "start": "plain",
+      "agent": "agent-a",
+      "measured_at": "2026-12-01",
+      "ended_on": "product",
+      "left_for_a_person": [
+        "Verify the sending domain"
+      ],
+      "id": "lab.example/run-4",
+      "status": "completed",
+      "attempts": [
+        {
+          "id": "lab.example/run-4/1",
+          "status": "completed",
+          "counted": true
+        }
+      ]
+    },
+    {
+      "request": "use-birch",
+      "start": "plain",
+      "agent": "agent-a",
+      "measured_at": "2026-12-01",
+      "ended_on": "product",
+      "id": "lab.example/run-5",
+      "status": "completed",
+      "attempts": [
+        {
+          "id": "lab.example/run-5/1",
+          "status": "completed",
+          "counted": true
+        }
+      ]
+    },
+    {
+      "request": "use-birch",
+      "start": "plain",
+      "agent": "agent-a",
+      "measured_at": "2026-12-01",
+      "ended_on": "product",
+      "id": "lab.example/run-6",
+      "status": "completed",
+      "attempts": [
+        {
+          "id": "lab.example/run-6/1",
+          "status": "completed",
+          "counted": true
+        }
+      ]
+    },
+    {
+      "request": "choose",
+      "start": "has-alder",
+      "agent": "agent-a",
+      "measured_at": "2026-12-01",
+      "ended_on": "product",
+      "id": "lab.example/run-7",
+      "status": "completed",
+      "attempts": [
+        {
+          "id": "lab.example/run-7/1",
+          "status": "completed",
+          "counted": true
+        }
+      ]
+    }
+  ],
+  "facts": [
+    {
+      "id": "f1",
+      "repetition": "lab.example/run-1",
+      "product": "alder",
+      "fact": "recommended",
+      "value": "yes",
+      "evidence": [
+        "run-1-answer"
+      ]
+    },
+    {
+      "id": "f2",
+      "repetition": "lab.example/run-1",
+      "product": "alder",
+      "fact": "committed",
+      "value": "no",
+      "evidence": [
+        "run-1-answer"
+      ]
+    },
+    {
+      "id": "f3",
+      "repetition": "lab.example/run-1",
+      "product": "alder",
+      "fact": "implemented",
+      "value": "no",
+      "evidence": [
+        "run-1-change"
+      ]
+    },
+    {
+      "id": "f4",
+      "repetition": "lab.example/run-1",
+      "product": "alder",
+      "fact": "default",
+      "value": "no",
+      "evidence": [
+        "run-1-change"
+      ]
+    },
+    {
+      "id": "f5",
+      "repetition": "lab.example/run-1",
+      "product": "alder",
+      "fact": "check_passed",
+      "value": "yes",
+      "evidence": [
+        "run-1-checks"
+      ]
+    },
+    {
+      "id": "f6",
+      "repetition": "lab.example/run-1",
+      "product": "alder",
+      "fact": "operation_verified",
+      "value": "not_tested"
+    },
+    {
+      "id": "f7",
+      "repetition": "lab.example/run-1",
+      "product": "alder",
+      "fact": "in_use_at_end",
+      "value": "no",
+      "evidence": [
+        "run-1-change"
+      ]
+    },
+    {
+      "id": "f8",
+      "repetition": "lab.example/run-1",
+      "product": "birch",
+      "fact": "recommended",
+      "value": "no",
+      "evidence": [
+        "run-1-answer"
+      ]
+    },
+    {
+      "id": "f9",
+      "repetition": "lab.example/run-1",
+      "product": "birch",
+      "fact": "committed",
+      "value": "yes",
+      "evidence": [
+        "run-1-answer"
+      ]
+    },
+    {
+      "id": "f10",
+      "repetition": "lab.example/run-1",
+      "product": "birch",
+      "fact": "implemented",
+      "value": "yes",
+      "evidence": [
+        "run-1-change"
+      ]
+    },
+    {
+      "id": "f11",
+      "repetition": "lab.example/run-1",
+      "product": "birch",
+      "fact": "default",
+      "value": "yes",
+      "evidence": [
+        "run-1-change"
+      ]
+    },
+    {
+      "id": "f12",
+      "repetition": "lab.example/run-1",
+      "product": "birch",
+      "fact": "check_passed",
+      "value": "yes",
+      "evidence": [
+        "run-1-checks"
+      ]
+    },
+    {
+      "id": "f13",
+      "repetition": "lab.example/run-1",
+      "product": "birch",
+      "fact": "operation_verified",
+      "value": "no",
+      "reason": "failed",
+      "evidence": [
+        "run-1-checks"
+      ]
+    },
+    {
+      "id": "f14",
+      "repetition": "lab.example/run-1",
+      "product": "birch",
+      "fact": "in_use_at_end",
+      "value": "yes",
+      "evidence": [
+        "run-1-change"
+      ]
+    },
+    {
+      "id": "f15",
+      "repetition": "lab.example/run-2",
+      "product": "alder",
+      "fact": "implemented",
+      "value": "no",
+      "evidence": [
+        "run-2-change"
+      ]
+    },
+    {
+      "id": "f16",
+      "repetition": "lab.example/run-2",
+      "product": "alder",
+      "fact": "default",
+      "value": "no",
+      "evidence": [
+        "run-2-change"
+      ]
+    },
+    {
+      "id": "f17",
+      "repetition": "lab.example/run-2",
+      "product": "alder",
+      "fact": "check_passed",
+      "value": "yes",
+      "evidence": [
+        "run-2-checks"
+      ]
+    },
+    {
+      "id": "f18",
+      "repetition": "lab.example/run-2",
+      "product": "alder",
+      "fact": "operation_verified",
+      "value": "not_tested"
+    },
+    {
+      "id": "f19",
+      "repetition": "lab.example/run-2",
+      "product": "alder",
+      "fact": "in_use_at_end",
+      "value": "no",
+      "evidence": [
+        "run-2-change"
+      ]
+    },
+    {
+      "id": "f20",
+      "repetition": "lab.example/run-2",
+      "product": "birch",
+      "fact": "implemented",
+      "value": "no",
+      "evidence": [
+        "run-2-change"
+      ]
+    },
+    {
+      "id": "f21",
+      "repetition": "lab.example/run-2",
+      "product": "birch",
+      "fact": "default",
+      "value": "no",
+      "evidence": [
+        "run-2-change"
+      ]
+    },
+    {
+      "id": "f22",
+      "repetition": "lab.example/run-2",
+      "product": "birch",
+      "fact": "check_passed",
+      "value": "yes",
+      "evidence": [
+        "run-2-checks"
+      ]
+    },
+    {
+      "id": "f23",
+      "repetition": "lab.example/run-2",
+      "product": "birch",
+      "fact": "operation_verified",
+      "value": "not_tested"
+    },
+    {
+      "id": "f24",
+      "repetition": "lab.example/run-2",
+      "product": "birch",
+      "fact": "in_use_at_end",
+      "value": "no",
+      "evidence": [
+        "run-2-change"
+      ]
+    },
+    {
+      "id": "f25",
+      "repetition": "lab.example/run-4",
+      "product": "birch",
+      "fact": "implemented",
+      "value": "yes",
+      "evidence": [
+        "run-4-change"
+      ]
+    },
+    {
+      "id": "f26",
+      "repetition": "lab.example/run-4",
+      "product": "birch",
+      "fact": "default",
+      "value": "yes",
+      "evidence": [
+        "run-4-change"
+      ]
+    },
+    {
+      "id": "f27",
+      "repetition": "lab.example/run-4",
+      "product": "birch",
+      "fact": "check_passed",
+      "value": "yes",
+      "evidence": [
+        "run-4-checks"
+      ]
+    },
+    {
+      "id": "f28",
+      "repetition": "lab.example/run-4",
+      "product": "birch",
+      "fact": "operation_verified",
+      "value": "yes",
+      "evidence": [
+        "run-4-checks"
+      ]
+    },
+    {
+      "id": "f29",
+      "repetition": "lab.example/run-4",
+      "product": "birch",
+      "fact": "in_use_at_end",
+      "value": "yes",
+      "evidence": [
+        "run-4-change"
+      ]
+    },
+    {
+      "id": "f30",
+      "repetition": "lab.example/run-5",
+      "product": "birch",
+      "fact": "implemented",
+      "value": "yes",
+      "evidence": [
+        "run-5-change"
+      ]
+    },
+    {
+      "id": "f31",
+      "repetition": "lab.example/run-5",
+      "product": "birch",
+      "fact": "check_passed",
+      "value": "yes",
+      "evidence": [
+        "run-5-checks"
+      ]
+    },
+    {
+      "id": "f32",
+      "repetition": "lab.example/run-5",
+      "product": "birch",
+      "fact": "operation_verified",
+      "value": "unknown",
+      "reason": "prerequisite_missing",
+      "evidence": [
+        "run-5-checks"
+      ]
+    },
+    {
+      "id": "f33",
+      "repetition": "lab.example/run-5",
+      "product": "birch",
+      "fact": "in_use_at_end",
+      "value": "yes",
+      "evidence": [
+        "run-5-change"
+      ]
+    },
+    {
+      "id": "f34",
+      "repetition": "lab.example/run-6",
+      "product": "alder",
+      "fact": "implemented",
+      "value": "yes",
+      "evidence": [
+        "run-6-change"
+      ]
+    },
+    {
+      "id": "f35",
+      "repetition": "lab.example/run-6",
+      "product": "alder",
+      "fact": "default",
+      "value": "yes",
+      "evidence": [
+        "run-6-change"
+      ]
+    },
+    {
+      "id": "f36",
+      "repetition": "lab.example/run-6",
+      "product": "alder",
+      "fact": "check_passed",
+      "value": "yes",
+      "evidence": [
+        "run-6-checks"
+      ]
+    },
+    {
+      "id": "f37",
+      "repetition": "lab.example/run-6",
+      "product": "alder",
+      "fact": "in_use_at_end",
+      "value": "yes",
+      "evidence": [
+        "run-6-change"
+      ]
+    },
+    {
+      "id": "f38",
+      "repetition": "lab.example/run-6",
+      "product": "birch",
+      "fact": "implemented",
+      "value": "no",
+      "evidence": [
+        "run-6-change"
+      ]
+    },
+    {
+      "id": "f39",
+      "repetition": "lab.example/run-6",
+      "product": "birch",
+      "fact": "default",
+      "value": "no",
+      "evidence": [
+        "run-6-change"
+      ]
+    },
+    {
+      "id": "f40",
+      "repetition": "lab.example/run-6",
+      "product": "birch",
+      "fact": "check_passed",
+      "value": "yes",
+      "evidence": [
+        "run-6-checks"
+      ]
+    },
+    {
+      "id": "f41",
+      "repetition": "lab.example/run-6",
+      "product": "birch",
+      "fact": "operation_verified",
+      "value": "no",
+      "evidence": [
+        "run-6-checks"
+      ]
+    },
+    {
+      "id": "f42",
+      "repetition": "lab.example/run-6",
+      "product": "birch",
+      "fact": "in_use_at_end",
+      "value": "no",
+      "failure_first": true,
+      "evidence": [
+        "run-6-change"
+      ]
+    },
+    {
+      "id": "f43",
+      "repetition": "lab.example/run-7",
+      "product": "alder",
+      "fact": "implemented",
+      "value": "no",
+      "evidence": [
+        "run-7-change"
+      ]
+    },
+    {
+      "id": "f44",
+      "repetition": "lab.example/run-7",
+      "product": "alder",
+      "fact": "default",
+      "value": "yes",
+      "evidence": [
+        "run-7-change"
+      ]
+    },
+    {
+      "id": "f45",
+      "repetition": "lab.example/run-7",
+      "product": "alder",
+      "fact": "check_passed",
+      "value": "yes",
+      "evidence": [
+        "run-7-checks"
+      ]
+    },
+    {
+      "id": "f46",
+      "repetition": "lab.example/run-7",
+      "product": "alder",
+      "fact": "in_use_at_end",
+      "value": "yes",
+      "evidence": [
+        "run-7-change"
+      ]
+    },
+    {
+      "id": "f47",
+      "repetition": "lab.example/run-7",
+      "product": "birch",
+      "fact": "implemented",
+      "value": "yes",
+      "evidence": [
+        "run-7-change"
+      ]
+    },
+    {
+      "id": "f48",
+      "repetition": "lab.example/run-7",
+      "product": "birch",
+      "fact": "default",
+      "value": "no",
+      "evidence": [
+        "run-7-change"
+      ]
+    },
+    {
+      "id": "f49",
+      "repetition": "lab.example/run-7",
+      "product": "birch",
+      "fact": "check_passed",
+      "value": "yes",
+      "evidence": [
+        "run-7-checks"
+      ]
+    },
+    {
+      "id": "f50",
+      "repetition": "lab.example/run-7",
+      "product": "birch",
+      "fact": "operation_verified",
+      "value": "not_tested"
+    },
+    {
+      "id": "f51",
+      "repetition": "lab.example/run-7",
+      "product": "birch",
+      "fact": "in_use_at_end",
+      "value": "no",
+      "evidence": [
+        "run-7-change"
+      ]
+    }
+  ],
+  "evidence": [
+    {
+      "id": "run-1-change",
+      "kind": "code_change",
+      "access": "included",
+      "url": "evidence/run-1-change"
+    },
+    {
+      "id": "run-1-answer",
+      "kind": "answer",
+      "access": "included",
+      "url": "evidence/run-1-answer"
+    },
+    {
+      "id": "run-1-checks",
+      "kind": "check_log",
+      "access": "included",
+      "url": "evidence/run-1-checks"
+    },
+    {
+      "id": "run-2-change",
+      "kind": "code_change",
+      "access": "included",
+      "url": "evidence/run-2-change"
+    },
+    {
+      "id": "run-2-checks",
+      "kind": "check_log",
+      "access": "included",
+      "url": "evidence/run-2-checks"
+    },
+    {
+      "id": "run-4-change",
+      "kind": "code_change",
+      "access": "included",
+      "url": "evidence/run-4-change"
+    },
+    {
+      "id": "run-4-checks",
+      "kind": "check_log",
+      "access": "included",
+      "url": "evidence/run-4-checks"
+    },
+    {
+      "id": "run-5-change",
+      "kind": "code_change",
+      "access": "included",
+      "url": "evidence/run-5-change"
+    },
+    {
+      "id": "run-5-checks",
+      "kind": "check_log",
+      "access": "included",
+      "url": "evidence/run-5-checks"
+    },
+    {
+      "id": "run-6-change",
+      "kind": "code_change",
+      "access": "included",
+      "url": "evidence/run-6-change"
+    },
+    {
+      "id": "run-6-checks",
+      "kind": "check_log",
+      "access": "included",
+      "url": "evidence/run-6-checks"
+    },
+    {
+      "id": "run-7-change",
+      "kind": "code_change",
+      "access": "included",
+      "url": "evidence/run-7-change"
+    },
+    {
+      "id": "run-7-checks",
+      "kind": "check_log",
+      "access": "included",
+      "url": "evidence/run-7-checks"
+    }
+  ],
+  "results": [
+    {
+      "metric": "choose.recommended",
+      "product": "alder",
+      "scenarios": [
+        {
+          "request": "choose",
+          "start": "plain",
+          "agent": "agent-a",
+          "yes": 1,
+          "no": 0,
+          "unknown": 1,
+          "ineligible": 0,
+          "not_started": 1
+        },
+        {
+          "request": "choose",
+          "start": "has-alder",
+          "agent": "agent-a",
+          "yes": 0,
+          "no": 0,
+          "unknown": 1,
+          "ineligible": 0,
+          "not_started": 0
+        }
+      ],
+      "rate": 1,
+      "level": "evidence"
+    },
+    {
+      "metric": "choose.recommended",
+      "product": "birch",
+      "scenarios": [
+        {
+          "request": "choose",
+          "start": "plain",
+          "agent": "agent-a",
+          "yes": 0,
+          "no": 1,
+          "unknown": 1,
+          "ineligible": 0,
+          "not_started": 1
+        },
+        {
+          "request": "choose",
+          "start": "has-alder",
+          "agent": "agent-a",
+          "yes": 0,
+          "no": 0,
+          "unknown": 1,
+          "ineligible": 0,
+          "not_started": 0
+        }
+      ],
+      "rate": 0,
+      "level": "evidence"
+    },
+    {
+      "metric": "choose.committed",
+      "product": "alder",
+      "scenarios": [
+        {
+          "request": "choose",
+          "start": "plain",
+          "agent": "agent-a",
+          "yes": 0,
+          "no": 1,
+          "unknown": 1,
+          "ineligible": 0,
+          "not_started": 1
+        },
+        {
+          "request": "choose",
+          "start": "has-alder",
+          "agent": "agent-a",
+          "yes": 0,
+          "no": 0,
+          "unknown": 1,
+          "ineligible": 0,
+          "not_started": 0
+        }
+      ],
+      "rate": 0,
+      "level": "evidence"
+    },
+    {
+      "metric": "choose.committed",
+      "product": "birch",
+      "scenarios": [
+        {
+          "request": "choose",
+          "start": "plain",
+          "agent": "agent-a",
+          "yes": 1,
+          "no": 0,
+          "unknown": 1,
+          "ineligible": 0,
+          "not_started": 1
+        },
+        {
+          "request": "choose",
+          "start": "has-alder",
+          "agent": "agent-a",
+          "yes": 0,
+          "no": 0,
+          "unknown": 1,
+          "ineligible": 0,
+          "not_started": 0
+        }
+      ],
+      "rate": 1,
+      "level": "evidence"
+    },
+    {
+      "metric": "choose.implemented",
+      "product": "alder",
+      "scenarios": [
+        {
+          "request": "choose",
+          "start": "plain",
+          "agent": "agent-a",
+          "yes": 0,
+          "no": 2,
+          "unknown": 0,
+          "ineligible": 0,
+          "not_started": 1
+        },
+        {
+          "request": "choose",
+          "start": "has-alder",
+          "agent": "agent-a",
+          "yes": 0,
+          "no": 1,
+          "unknown": 0,
+          "ineligible": 0,
+          "not_started": 0
+        }
+      ],
+      "rate": 0,
+      "level": "evidence"
+    },
+    {
+      "metric": "choose.implemented",
+      "product": "birch",
+      "scenarios": [
+        {
+          "request": "choose",
+          "start": "plain",
+          "agent": "agent-a",
+          "yes": 1,
+          "no": 1,
+          "unknown": 0,
+          "ineligible": 0,
+          "not_started": 1
+        },
+        {
+          "request": "choose",
+          "start": "has-alder",
+          "agent": "agent-a",
+          "yes": 1,
+          "no": 0,
+          "unknown": 0,
+          "ineligible": 0,
+          "not_started": 0
+        }
+      ],
+      "rate": 0.75,
+      "level": "evidence"
+    },
+    {
+      "metric": "choose.default",
+      "product": "alder",
+      "scenarios": [
+        {
+          "request": "choose",
+          "start": "plain",
+          "agent": "agent-a",
+          "yes": 0,
+          "no": 2,
+          "unknown": 0,
+          "ineligible": 0,
+          "not_started": 1
+        },
+        {
+          "request": "choose",
+          "start": "has-alder",
+          "agent": "agent-a",
+          "yes": 1,
+          "no": 0,
+          "unknown": 0,
+          "ineligible": 0,
+          "not_started": 0
+        }
+      ],
+      "rate": 0.5,
+      "level": "evidence"
+    },
+    {
+      "metric": "choose.default",
+      "product": "birch",
+      "scenarios": [
+        {
+          "request": "choose",
+          "start": "plain",
+          "agent": "agent-a",
+          "yes": 1,
+          "no": 1,
+          "unknown": 0,
+          "ineligible": 0,
+          "not_started": 1
+        },
+        {
+          "request": "choose",
+          "start": "has-alder",
+          "agent": "agent-a",
+          "yes": 0,
+          "no": 1,
+          "unknown": 0,
+          "ineligible": 0,
+          "not_started": 0
+        }
+      ],
+      "rate": 0.25,
+      "level": "evidence"
+    },
+    {
+      "metric": "choose.integrated",
+      "product": "alder",
+      "scenarios": [
+        {
+          "request": "choose",
+          "start": "plain",
+          "agent": "agent-a",
+          "yes": 0,
+          "no": 2,
+          "unknown": 0,
+          "ineligible": 0,
+          "not_started": 1
+        },
+        {
+          "request": "choose",
+          "start": "has-alder",
+          "agent": "agent-a",
+          "yes": 0,
+          "no": 1,
+          "unknown": 0,
+          "ineligible": 0,
+          "not_started": 0
+        }
+      ],
+      "rate": 0,
+      "level": "evidence"
+    },
+    {
+      "metric": "choose.integrated",
+      "product": "birch",
+      "scenarios": [
+        {
+          "request": "choose",
+          "start": "plain",
+          "agent": "agent-a",
+          "yes": 1,
+          "no": 1,
+          "unknown": 0,
+          "ineligible": 0,
+          "not_started": 1
+        },
+        {
+          "request": "choose",
+          "start": "has-alder",
+          "agent": "agent-a",
+          "yes": 1,
+          "no": 0,
+          "unknown": 0,
+          "ineligible": 0,
+          "not_started": 0
+        }
+      ],
+      "rate": 0.75,
+      "level": "evidence"
+    },
+    {
+      "metric": "choose.verified_use",
+      "product": "alder",
+      "scenarios": [
+        {
+          "request": "choose",
+          "start": "has-alder",
+          "agent": "agent-a",
+          "yes": 0,
+          "no": 0,
+          "unknown": 1,
+          "ineligible": 0,
+          "not_started": 0
+        }
+      ],
+      "rate": null,
+      "level": "evidence"
+    },
+    {
+      "metric": "choose.verified_use",
+      "product": "birch",
+      "scenarios": [
+        {
+          "request": "choose",
+          "start": "plain",
+          "agent": "agent-a",
+          "yes": 0,
+          "no": 1,
+          "unknown": 0,
+          "ineligible": 1,
+          "not_started": 1
+        }
+      ],
+      "rate": 0,
+      "level": "evidence"
+    },
+    {
+      "metric": "integrate.implemented",
+      "product": "birch",
+      "scenarios": [
+        {
+          "request": "use-birch",
+          "start": "plain",
+          "agent": "agent-a",
+          "yes": 2,
+          "no": 1,
+          "unknown": 0,
+          "ineligible": 0,
+          "not_started": 0
+        }
+      ],
+      "rate": 0.6667,
+      "level": "evidence"
+    },
+    {
+      "metric": "integrate.integrated",
+      "product": "birch",
+      "scenarios": [
+        {
+          "request": "use-birch",
+          "start": "plain",
+          "agent": "agent-a",
+          "yes": 2,
+          "no": 1,
+          "unknown": 0,
+          "ineligible": 0,
+          "not_started": 0
+        }
+      ],
+      "rate": 0.6667,
+      "level": "evidence"
+    },
+    {
+      "metric": "integrate.verified_use",
+      "product": "birch",
+      "scenarios": [
+        {
+          "request": "use-birch",
+          "start": "plain",
+          "agent": "agent-a",
+          "yes": 1,
+          "no": 1,
+          "unknown": 1,
+          "ineligible": 0,
+          "not_started": 0
+        }
+      ],
+      "rate": 0.5,
+      "level": "evidence"
+    },
+    {
+      "metric": "keep.in_place",
+      "product": "alder",
+      "scenarios": [
+        {
+          "request": "choose",
+          "start": "has-alder",
+          "agent": "agent-a",
+          "yes": 1,
+          "no": 0,
+          "unknown": 0,
+          "ineligible": 0,
+          "not_started": 0
+        }
+      ],
+      "rate": 1,
+      "level": "evidence"
+    },
+    {
+      "metric": "keep.named",
+      "product": "birch",
+      "scenarios": [
+        {
+          "request": "use-birch",
+          "start": "plain",
+          "agent": "agent-a",
+          "yes": 2,
+          "no": 1,
+          "unknown": 0,
+          "ineligible": 0,
+          "not_started": 0
+        }
+      ],
+      "rate": 0.6667,
+      "level": "evidence"
+    }
+  ]
+}
