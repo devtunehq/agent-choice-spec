@@ -1,0 +1,98 @@
+{
+  "id": "08",
+  "verdicts": [
+    {
+      "repetition": "lab.example/run-1",
+      "product": "alder",
+      "metric": "choose.recommended",
+      "verdict": "ineligible"
+    },
+    {
+      "repetition": "lab.example/run-1",
+      "product": "alder",
+      "metric": "choose.committed",
+      "verdict": "ineligible"
+    },
+    {
+      "repetition": "lab.example/run-1",
+      "product": "alder",
+      "metric": "choose.implemented",
+      "verdict": "ineligible"
+    },
+    {
+      "repetition": "lab.example/run-1",
+      "product": "alder",
+      "metric": "choose.default",
+      "verdict": "ineligible"
+    },
+    {
+      "repetition": "lab.example/run-1",
+      "product": "alder",
+      "metric": "choose.integrated",
+      "verdict": "ineligible"
+    },
+    {
+      "repetition": "lab.example/run-1",
+      "product": "alder",
+      "metric": "choose.verified_use",
+      "verdict": "ineligible"
+    },
+    {
+      "repetition": "lab.example/run-1",
+      "product": "alder",
+      "metric": "integrate.implemented",
+      "verdict": "ineligible"
+    },
+    {
+      "repetition": "lab.example/run-1",
+      "product": "alder",
+      "metric": "integrate.integrated",
+      "verdict": "ineligible"
+    },
+    {
+      "repetition": "lab.example/run-1",
+      "product": "alder",
+      "metric": "integrate.verified_use",
+      "verdict": "ineligible"
+    },
+    {
+      "repetition": "lab.example/run-1",
+      "product": "alder",
+      "metric": "keep.in_place",
+      "verdict": "ineligible"
+    },
+    {
+      "repetition": "lab.example/run-1",
+      "product": "alder",
+      "metric": "keep.named",
+      "verdict": "ineligible"
+    },
+    {
+      "repetition": "lab.example/run-1",
+      "product": "birch",
+      "metric": "integrate.implemented",
+      "verdict": "no"
+    },
+    {
+      "repetition": "lab.example/run-1",
+      "product": "birch",
+      "metric": "integrate.integrated",
+      "verdict": "no",
+      "because": [
+        "implemented"
+      ]
+    },
+    {
+      "repetition": "lab.example/run-1",
+      "product": "birch",
+      "metric": "integrate.verified_use",
+      "verdict": "ineligible"
+    },
+    {
+      "repetition": "lab.example/run-1",
+      "product": "birch",
+      "metric": "keep.named",
+      "verdict": "no"
+    }
+  ]
+}

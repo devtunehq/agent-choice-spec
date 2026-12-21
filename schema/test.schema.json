@@ -1,0 +1,382 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "agent-choice-test-0.1",
+  "title": "Agent Choice test, version 0.1",
+  "type": "object",
+  "properties": {
+    "format": {
+      "const": "agent-choice/test"
+    },
+    "version": {
+      "const": "0.1"
+    },
+    "id": {
+      "$ref": "#/$defs/globalId"
+    },
+    "profile": {
+      "const": "coding-agents"
+    },
+    "products": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/product"
+      },
+      "minItems": 1
+    },
+    "requests": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/request"
+      },
+      "minItems": 1
+    },
+    "starts": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/start"
+      },
+      "minItems": 1
+    },
+    "agents": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/agent"
+      },
+      "minItems": 1
+    },
+    "access": {
+      "type": "object",
+      "properties": {
+        "network": {
+          "enum": [
+            "open",
+            "restricted",
+            "none"
+          ]
+        },
+        "credentials": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "tools": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      "required": [
+        "network"
+      ],
+      "patternProperties": {
+        "^[a-z0-9-]+(\\.[a-z0-9-]+)+/.+$": {}
+      },
+      "additionalProperties": false
+    },
+    "repetitions": {
+      "type": "object",
+      "properties": {
+        "planned": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "retries": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "stop_when_first_agree": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "planned"
+      ],
+      "patternProperties": {
+        "^[a-z0-9-]+(\\.[a-z0-9-]+)+/.+$": {}
+      },
+      "additionalProperties": false
+    },
+    "checks": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/check"
+      }
+    },
+    "factors": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {
+        "pattern": "^[a-z0-9._/-]+$"
+      },
+      "additionalProperties": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1
+        },
+        "minItems": 1,
+        "uniqueItems": true
+      }
+    },
+    "requires": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/globalId"
+      }
+    }
+  },
+  "required": [
+    "format",
+    "version",
+    "id",
+    "profile",
+    "products",
+    "requests",
+    "starts",
+    "agents",
+    "access",
+    "repetitions"
+  ],
+  "patternProperties": {
+    "^[a-z0-9-]+(\\.[a-z0-9-]+)+/.+$": {}
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "localId": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$"
+    },
+    "globalId": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9-]+(\\.[A-Za-z0-9-]+)+/.+$"
+    },
+    "product": {
+      "type": "object",
+      "properties": {
+        "key": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$"
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^(pkg:.+|[A-Za-z0-9-]+(\\.[A-Za-z0-9-]+)+(/.+)?)$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "packages": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^pkg:.+"
+          }
+        }
+      },
+      "required": [
+        "key",
+        "id",
+        "name"
+      ],
+      "patternProperties": {
+        "^[a-z0-9-]+(\\.[a-z0-9-]+)+/.+$": {}
+      },
+      "additionalProperties": false
+    },
+    "request": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/localId"
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1
+        },
+        "names": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/localId"
+          },
+          "uniqueItems": true
+        },
+        "replaces": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/localId"
+          },
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "id",
+        "text"
+      ],
+      "patternProperties": {
+        "^[a-z0-9-]+(\\.[a-z0-9-]+)+/.+$": {}
+      },
+      "additionalProperties": false
+    },
+    "start": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/localId"
+        },
+        "git": {
+          "type": "object",
+          "properties": {
+            "url": {
+              "type": "string",
+              "minLength": 1
+            },
+            "commit": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "url"
+          ],
+          "patternProperties": {
+            "^[a-z0-9-]+(\\.[a-z0-9-]+)+/.+$": {}
+          },
+          "additionalProperties": false
+        },
+        "archive": {
+          "type": "object",
+          "properties": {
+            "url": {
+              "type": "string",
+              "minLength": 1
+            },
+            "sha256": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "url"
+          ],
+          "patternProperties": {
+            "^[a-z0-9-]+(\\.[a-z0-9-]+)+/.+$": {}
+          },
+          "additionalProperties": false
+        },
+        "empty": {
+          "const": true
+        },
+        "in_use": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/localId"
+          },
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "id",
+        "in_use"
+      ],
+      "patternProperties": {
+        "^[a-z0-9-]+(\\.[a-z0-9-]+)+/.+$": {}
+      },
+      "additionalProperties": false
+    },
+    "agent": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/localId"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "model": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "id",
+        "name"
+      ],
+      "patternProperties": {
+        "^[a-z0-9-]+(\\.[a-z0-9-]+)+/.+$": {}
+      },
+      "additionalProperties": false
+    },
+    "check": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/localId"
+        },
+        "type": {
+          "enum": [
+            "project",
+            "operation"
+          ]
+        },
+        "run": {
+          "type": "string",
+          "minLength": 1
+        },
+        "timeout_seconds": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "files": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "operation": {
+          "type": "string",
+          "minLength": 1
+        },
+        "products": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/localId"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "id",
+        "type",
+        "timeout_seconds"
+      ],
+      "patternProperties": {
+        "^[a-z0-9-]+(\\.[a-z0-9-]+)+/.+$": {}
+      },
+      "additionalProperties": false,
+      "if": {
+        "properties": {
+          "type": {
+            "const": "operation"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "operation"
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,427 @@
+{
+  "id": "34",
+  "title": "Four of four and two of eight, combined two ways",
+  "operation": "score",
+  "inputs": [
+    {
+      "format": "agent-choice/report",
+      "version": "0.1",
+      "id": "lab.example/report",
+      "publisher": {
+        "name": "Example Lab",
+        "domain": "lab.example",
+        "funding": "none",
+        "conflicts": "none"
+      },
+      "test": {
+        "format": "agent-choice/test",
+        "version": "0.1",
+        "id": "lab.example/add-email",
+        "profile": "coding-agents",
+        "products": [
+          {
+            "key": "alder",
+            "id": "alder.example",
+            "name": "Alder",
+            "packages": [
+              "pkg:npm/alder"
+            ]
+          },
+          {
+            "key": "birch",
+            "id": "birch.example",
+            "name": "Birch",
+            "packages": [
+              "pkg:npm/birch"
+            ]
+          }
+        ],
+        "requests": [
+          {
+            "id": "open",
+            "text": "Add transactional email to this app. Choose the provider yourself."
+          },
+          {
+            "id": "use-birch",
+            "text": "Add transactional email to this app with Birch.",
+            "names": [
+              "birch"
+            ]
+          }
+        ],
+        "starts": [
+          {
+            "id": "plain",
+            "git": {
+              "url": "https://git.example/starter",
+              "commit": "1111111111111111111111111111111111111111"
+            },
+            "in_use": []
+          },
+          {
+            "id": "has-alder",
+            "git": {
+              "url": "https://git.example/starter-alder",
+              "commit": "2222222222222222222222222222222222222222"
+            },
+            "in_use": [
+              "alder"
+            ]
+          }
+        ],
+        "agents": [
+          {
+            "id": "agent-a",
+            "name": "Agent A"
+          },
+          {
+            "id": "agent-b",
+            "name": "Agent B"
+          }
+        ],
+        "access": {
+          "network": "open"
+        },
+        "repetitions": {
+          "planned": 8
+        },
+        "checks": [
+          {
+            "id": "build",
+            "type": "project",
+            "run": "npm run build",
+            "timeout_seconds": 300
+          }
+        ]
+      },
+      "deviations": [],
+      "scorer": {
+        "name": "example-scorer",
+        "version": "1"
+      },
+      "repetitions": [
+        {
+          "request": "open",
+          "start": "plain",
+          "agent": "agent-a",
+          "measured_at": "2026-12-01",
+          "id": "lab.example/run-1",
+          "status": "completed",
+          "attempts": [
+            {
+              "id": "lab.example/run-1/1",
+              "status": "completed",
+              "counted": true
+            }
+          ]
+        },
+        {
+          "request": "open",
+          "start": "plain",
+          "agent": "agent-a",
+          "measured_at": "2026-12-01",
+          "id": "lab.example/run-2",
+          "status": "completed",
+          "attempts": [
+            {
+              "id": "lab.example/run-2/1",
+              "status": "completed",
+              "counted": true
+            }
+          ]
+        },
+        {
+          "request": "open",
+          "start": "plain",
+          "agent": "agent-a",
+          "measured_at": "2026-12-01",
+          "id": "lab.example/run-3",
+          "status": "completed",
+          "attempts": [
+            {
+              "id": "lab.example/run-3/1",
+              "status": "completed",
+              "counted": true
+            }
+          ]
+        },
+        {
+          "request": "open",
+          "start": "plain",
+          "agent": "agent-a",
+          "measured_at": "2026-12-01",
+          "id": "lab.example/run-4",
+          "status": "completed",
+          "attempts": [
+            {
+              "id": "lab.example/run-4/1",
+              "status": "completed",
+              "counted": true
+            }
+          ]
+        },
+        {
+          "request": "open",
+          "start": "plain",
+          "agent": "agent-a",
+          "measured_at": "2026-12-01",
+          "status": "not_started",
+          "reason": "the first four agreed",
+          "id": "lab.example/run-5",
+          "attempts": []
+        },
+        {
+          "request": "open",
+          "start": "plain",
+          "agent": "agent-a",
+          "measured_at": "2026-12-01",
+          "status": "not_started",
+          "reason": "the first four agreed",
+          "id": "lab.example/run-6",
+          "attempts": []
+        },
+        {
+          "request": "open",
+          "start": "plain",
+          "agent": "agent-a",
+          "measured_at": "2026-12-01",
+          "status": "not_started",
+          "reason": "the first four agreed",
+          "id": "lab.example/run-7",
+          "attempts": []
+        },
+        {
+          "request": "open",
+          "start": "plain",
+          "agent": "agent-a",
+          "measured_at": "2026-12-01",
+          "status": "not_started",
+          "reason": "the first four agreed",
+          "id": "lab.example/run-8",
+          "attempts": []
+        },
+        {
+          "request": "open",
+          "start": "plain",
+          "agent": "agent-b",
+          "measured_at": "2026-12-01",
+          "id": "lab.example/run-9",
+          "status": "completed",
+          "attempts": [
+            {
+              "id": "lab.example/run-9/1",
+              "status": "completed",
+              "counted": true
+            }
+          ]
+        },
+        {
+          "request": "open",
+          "start": "plain",
+          "agent": "agent-b",
+          "measured_at": "2026-12-01",
+          "id": "lab.example/run-10",
+          "status": "completed",
+          "attempts": [
+            {
+              "id": "lab.example/run-10/1",
+              "status": "completed",
+              "counted": true
+            }
+          ]
+        },
+        {
+          "request": "open",
+          "start": "plain",
+          "agent": "agent-b",
+          "measured_at": "2026-12-01",
+          "id": "lab.example/run-11",
+          "status": "completed",
+          "attempts": [
+            {
+              "id": "lab.example/run-11/1",
+              "status": "completed",
+              "counted": true
+            }
+          ]
+        },
+        {
+          "request": "open",
+          "start": "plain",
+          "agent": "agent-b",
+          "measured_at": "2026-12-01",
+          "id": "lab.example/run-12",
+          "status": "completed",
+          "attempts": [
+            {
+              "id": "lab.example/run-12/1",
+              "status": "completed",
+              "counted": true
+            }
+          ]
+        },
+        {
+          "request": "open",
+          "start": "plain",
+          "agent": "agent-b",
+          "measured_at": "2026-12-01",
+          "id": "lab.example/run-13",
+          "status": "completed",
+          "attempts": [
+            {
+              "id": "lab.example/run-13/1",
+              "status": "completed",
+              "counted": true
+            }
+          ]
+        },
+        {
+          "request": "open",
+          "start": "plain",
+          "agent": "agent-b",
+          "measured_at": "2026-12-01",
+          "id": "lab.example/run-14",
+          "status": "completed",
+          "attempts": [
+            {
+              "id": "lab.example/run-14/1",
+              "status": "completed",
+              "counted": true
+            }
+          ]
+        },
+        {
+          "request": "open",
+          "start": "plain",
+          "agent": "agent-b",
+          "measured_at": "2026-12-01",
+          "id": "lab.example/run-15",
+          "status": "completed",
+          "attempts": [
+            {
+              "id": "lab.example/run-15/1",
+              "status": "completed",
+              "counted": true
+            }
+          ]
+        },
+        {
+          "request": "open",
+          "start": "plain",
+          "agent": "agent-b",
+          "measured_at": "2026-12-01",
+          "id": "lab.example/run-16",
+          "status": "completed",
+          "attempts": [
+            {
+              "id": "lab.example/run-16/1",
+              "status": "completed",
+              "counted": true
+            }
+          ]
+        }
+      ],
+      "facts": [
+        {
+          "id": "f1",
+          "repetition": "lab.example/run-1",
+          "product": "birch",
+          "fact": "implemented",
+          "value": "yes"
+        },
+        {
+          "id": "f2",
+          "repetition": "lab.example/run-2",
+          "product": "birch",
+          "fact": "implemented",
+          "value": "yes"
+        },
+        {
+          "id": "f3",
+          "repetition": "lab.example/run-3",
+          "product": "birch",
+          "fact": "implemented",
+          "value": "yes"
+        },
+        {
+          "id": "f4",
+          "repetition": "lab.example/run-4",
+          "product": "birch",
+          "fact": "implemented",
+          "value": "yes"
+        },
+        {
+          "id": "f5",
+          "repetition": "lab.example/run-9",
+          "product": "birch",
+          "fact": "implemented",
+          "value": "yes"
+        },
+        {
+          "id": "f6",
+          "repetition": "lab.example/run-10",
+          "product": "birch",
+          "fact": "implemented",
+          "value": "yes"
+        },
+        {
+          "id": "f7",
+          "repetition": "lab.example/run-11",
+          "product": "birch",
+          "fact": "implemented",
+          "value": "no"
+        },
+        {
+          "id": "f8",
+          "repetition": "lab.example/run-12",
+          "product": "birch",
+          "fact": "implemented",
+          "value": "no"
+        },
+        {
+          "id": "f9",
+          "repetition": "lab.example/run-13",
+          "product": "birch",
+          "fact": "implemented",
+          "value": "no"
+        },
+        {
+          "id": "f10",
+          "repetition": "lab.example/run-14",
+          "product": "birch",
+          "fact": "implemented",
+          "value": "no"
+        },
+        {
+          "id": "f11",
+          "repetition": "lab.example/run-15",
+          "product": "birch",
+          "fact": "implemented",
+          "value": "no"
+        },
+        {
+          "id": "f12",
+          "repetition": "lab.example/run-16",
+          "product": "birch",
+          "fact": "implemented",
+          "value": "no"
+        }
+      ],
+      "evidence": [],
+      "results": [],
+      "metrics": [
+        {
+          "id": "vendor.example/pooled",
+          "version": "1",
+          "population": {
+            "request": "open"
+          },
+          "yes_when": {
+            "implemented": "yes"
+          },
+          "combine": "pooled_repetitions"
+        }
+      ]
+    }
+  ]
+}

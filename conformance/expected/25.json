@@ -1,0 +1,35 @@
+{
+  "id": "25",
+  "pooled": true,
+  "sources": [
+    {
+      "report": "lab.example/r",
+      "measured": 2,
+      "eligible": 3
+    },
+    {
+      "report": "other.example/r",
+      "measured": 3,
+      "eligible": 3
+    }
+  ],
+  "results": [
+    {
+      "metric": "choose.implemented",
+      "product": "birch",
+      "scenarios": [
+        {
+          "request": "open",
+          "start": "plain",
+          "agent": "agent-a",
+          "yes": 1,
+          "no": 4,
+          "unknown": 1,
+          "ineligible": 0,
+          "not_started": 0
+        }
+      ],
+      "rate": 0.2
+    }
+  ]
+}

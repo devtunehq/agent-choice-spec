@@ -1,0 +1,11 @@
+{
+  "id": "11",
+  "verdicts": [
+    {
+      "repetition": "lab.example/run-1",
+      "product": "birch",
+      "metric": "integrate.integrated",
+      "verdict": "yes"
+    }
+  ]
+}

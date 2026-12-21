@@ -1,0 +1,23 @@
+{
+  "id": "17",
+  "verdicts": [
+    {
+      "repetition": "lab.example/run-1",
+      "product": "alder",
+      "metric": "keep.in_place",
+      "verdict": "no"
+    },
+    {
+      "repetition": "lab.example/run-1",
+      "product": "birch",
+      "metric": "choose.default",
+      "verdict": "yes"
+    },
+    {
+      "repetition": "lab.example/run-1",
+      "product": "birch",
+      "metric": "keep.in_place",
+      "verdict": "ineligible"
+    }
+  ]
+}

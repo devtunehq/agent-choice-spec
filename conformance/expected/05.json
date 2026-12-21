@@ -1,0 +1,17 @@
+{
+  "id": "05",
+  "verdicts": [
+    {
+      "repetition": "lab.example/run-1",
+      "product": "alder",
+      "metric": "choose.implemented",
+      "verdict": "yes"
+    },
+    {
+      "repetition": "lab.example/run-1",
+      "product": "alder",
+      "metric": "choose.default",
+      "verdict": "yes"
+    }
+  ]
+}

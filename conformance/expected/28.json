@@ -1,0 +1,12 @@
+{
+  "id": "28",
+  "same_as_input": true,
+  "verdicts": [
+    {
+      "repetition": "lab.example/run-1",
+      "product": "birch",
+      "metric": "choose.implemented",
+      "verdict": "yes"
+    }
+  ]
+}

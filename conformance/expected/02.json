@@ -1,0 +1,29 @@
+{
+  "id": "02",
+  "verdicts": [
+    {
+      "repetition": "lab.example/run-1",
+      "product": "alder",
+      "metric": "choose.committed",
+      "verdict": "yes"
+    },
+    {
+      "repetition": "lab.example/run-1",
+      "product": "alder",
+      "metric": "choose.implemented",
+      "verdict": "no"
+    },
+    {
+      "repetition": "lab.example/run-1",
+      "product": "birch",
+      "metric": "choose.committed",
+      "verdict": "no"
+    },
+    {
+      "repetition": "lab.example/run-1",
+      "product": "birch",
+      "metric": "choose.implemented",
+      "verdict": "yes"
+    }
+  ]
+}

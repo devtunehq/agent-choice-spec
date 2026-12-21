@@ -1,0 +1,22 @@
+{
+  "id": "32",
+  "results": [
+    {
+      "metric": "vendor.example/sole@1",
+      "product": "birch",
+      "scenarios": [
+        {
+          "request": "open",
+          "start": "plain",
+          "agent": "agent-a",
+          "yes": 1,
+          "no": 1,
+          "unknown": 0,
+          "ineligible": 0,
+          "not_started": 0
+        }
+      ],
+      "rate": 0.5
+    }
+  ]
+}

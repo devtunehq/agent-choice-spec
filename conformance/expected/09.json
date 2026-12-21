@@ -1,0 +1,20 @@
+{
+  "id": "09",
+  "verdicts": [
+    {
+      "repetition": "lab.example/run-1",
+      "product": "birch",
+      "metric": "integrate.integrated",
+      "verdict": "no",
+      "because": [
+        "implemented"
+      ]
+    },
+    {
+      "repetition": "lab.example/run-1",
+      "product": "birch",
+      "metric": "keep.named",
+      "verdict": "no"
+    }
+  ]
+}

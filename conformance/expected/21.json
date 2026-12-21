@@ -1,0 +1,20 @@
+{
+  "id": "21",
+  "verdicts": [
+    {
+      "repetition": "lab.example/run-1",
+      "product": "birch",
+      "metric": "keep.named",
+      "verdict": "no",
+      "because": [
+        "in_use_at_end"
+      ]
+    },
+    {
+      "repetition": "lab.example/run-1",
+      "product": "alder",
+      "metric": "keep.named",
+      "verdict": "ineligible"
+    }
+  ]
+}

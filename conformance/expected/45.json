@@ -1,0 +1,15 @@
+{
+  "id": "45",
+  "verdicts": [
+    {
+      "repetition": "lab.example/run-1",
+      "product": "birch",
+      "metric": "integrate.integrated",
+      "verdict": "no",
+      "because": [
+        "check_passed",
+        "implemented"
+      ]
+    }
+  ]
+}

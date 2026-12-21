@@ -1,0 +1,235 @@
+// Reference scorer. No dependencies. The written specification governs where the two disagree.
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+
+export const VERSION = '0.1';
+export const STANDARD = JSON.parse(readFileSync(new URL('../metrics/standard.json', import.meta.url), 'utf8'));
+export const FACTS = ['recommended', 'committed', 'implemented', 'default', 'check_passed', 'operation_verified', 'agent_operation', 'in_use_at_end'];
+export const DERIVED = ['request', 'in_use_at_start'];
+const CHECK_FACT = { check_passed: 'project', operation_verified: 'operation' };
+
+export const sameId = (a, b) => a.toLowerCase() === b.toLowerCase();
+const canonical = (v) =>
+  Array.isArray(v) ? `[${v.map(canonical).join(',')}]`
+  : v && typeof v === 'object' ? `{${Object.keys(v).sort().map((k) => `${JSON.stringify(k)}:${canonical(v[k])}`).join(',')}}`
+  : JSON.stringify(v);
+export const digest = (test) => createHash('sha256').update(canonical(test)).digest('hex');
+export const sameValue = (a, b) => canonical(a) === canonical(b);
+
+/** Every metric a report can be scored on, by reference: standard ones by name, vendor ones by id@version. */
+export function metricsOf(report) {
+  return new Map([...STANDARD.map((m) => [m.id, m]), ...(report.metrics ?? []).map((m) => [`${m.id}@${m.version}`, m])]);
+}
+export const computable = (metric) => Boolean(metric.parts ?? metric.yes_when);
+
+/** The products of a report: the test's, then its own. */
+export const productsOf = (report) => [...report.test.products, ...(report.products ?? [])];
+
+function derive(report, repetition, product, name) {
+  const { test } = report;
+  const idOf = new Map(productsOf(report).map((p) => [p.key, p.id]));
+  const has = (keys) => (keys ?? []).some((k) => sameId(idOf.get(k), product.id));
+  if (name === 'request') {
+    const request = test.requests.find((r) => r.id === repetition.request);
+    if (has(request.replaces)) return 'replaces_product';
+    const names = request.names ?? [];
+    if (!names.length) return 'open';
+    if (!has(names)) return 'names_another';
+    return names.every((k) => sameId(idOf.get(k), product.id)) ? 'names_product' : 'names_several';
+  }
+  if (has(test.starts.find((s) => s.id === repetition.start).in_use)) return 'yes';
+  return test.products.some((p) => sameId(p.id, product.id)) ? 'no' : 'unknown';
+}
+
+export function scorer(report) {
+  const metrics = metricsOf(report);
+  const products = productsOf(report);
+  const replaced = new Set((report.facts ?? []).map((f) => f.replaces).filter(Boolean));
+  const values = new Map();
+  for (const f of report.facts ?? []) {
+    if (replaced.has(f.id)) continue;
+    const key = `${f.repetition}\n${f.product}\n${f.fact}`;
+    values.set(key, values.has(key) && values.get(key) !== f.value ? 'unknown' : f.value);
+  }
+  const covered = (type, product) =>
+    (report.test.checks ?? []).some((c) => c.type === type
+      && (!c.products || c.products.some((k) => sameId(products.find((p) => p.key === k).id, product.id))));
+
+  function valueOf(repetition, product, name) {
+    if (DERIVED.includes(name)) return derive(report, repetition, product, name);
+    const recorded = values.get(`${repetition.id}\n${product.key}\n${name}`);
+    if (recorded) return recorded;
+    return CHECK_FACT[name] && !covered(CHECK_FACT[name], product) ? 'not_tested' : 'unknown';
+  }
+
+  /** Evaluates a condition: its value, and the entries that gave a no or an unknown. */
+  function evaluate(condition, repetition, product) {
+    const entries = Object.entries(condition).map(([name, want]) => {
+      if (name === 'any') {
+        const tried = want.map((c) => evaluate(c, repetition, product));
+        const value = tried.some((t) => t.value === 'yes') ? 'yes' : tried.some((t) => t.value === 'unknown') ? 'unknown' : 'no';
+        return { value, because: tried.filter((t) => t.value === value).flatMap((t) => t.because) };
+      }
+      if (name === 'no_other_product') {
+        const other = products.some((p) => p !== product && evaluate(want, repetition, p).value === 'yes');
+        return { value: other ? 'no' : 'yes', because: [name] };
+      }
+      if (name === 'metric') {
+        const { verdict } = judge(metrics.get(want), repetition, product);
+        return { value: verdict === 'ineligible' ? 'no' : verdict, because: [name] };
+      }
+      const value = valueOf(repetition, product, name);
+      return { value: [want].flat().includes(value) ? 'yes' : value === 'unknown' ? 'unknown' : 'no', because: [name] };
+    });
+    const value = entries.some((e) => e.value === 'no') ? 'no' : entries.some((e) => e.value === 'unknown') ? 'unknown' : 'yes';
+    const because = value === 'yes' ? [] : entries.filter((e) => e.value === value).flatMap((e) => e.because);
+    return { value, because: [...new Set(because)].sort() };
+  }
+
+  function judgeRule(rule, repetition, product) {
+    const population = evaluate(rule.population, repetition, product);
+    if (population.value === 'no') return { verdict: 'ineligible', because: [] };
+    if (population.value === 'unknown') return { verdict: 'unknown', because: population.because };
+    if (rule.unknown_when && evaluate(rule.unknown_when, repetition, product).value === 'yes')
+      return { verdict: 'unknown', because: ['unknown_when'] };
+    const answer = evaluate(rule.yes_when, repetition, product);
+    if (answer.value === 'unknown' && repetition.status === 'completed' && rule.unknown_counts_as)
+      return { verdict: rule.unknown_counts_as, because: answer.because };
+    return { verdict: answer.value, because: answer.because };
+  }
+
+  /** One repetition, product and metric. A metric with parts uses the first part it is eligible for. */
+  function judge(metric, repetition, product) {
+    if (!metric.parts) return judgeRule(metric, repetition, product);
+    for (const [part, rule] of Object.entries(metric.parts)) {
+      const judged = judgeRule(rule, repetition, product);
+      if (judged.verdict !== 'ineligible') return { ...judged, part };
+    }
+    return { verdict: 'ineligible', because: [] };
+  }
+
+  const verdicts = () =>
+    (report.repetitions ?? []).filter((r) => r.status !== 'not_started').flatMap((repetition) =>
+      products.flatMap((product) =>
+        [...metrics].filter(([, m]) => computable(m)).map(([metric, m]) => ({
+          repetition: repetition.id, product: product.key, metric, ...judge(m, repetition, product),
+        }))));
+
+  function results() {
+    const arms = new Map();
+    for (const r of report.repetitions ?? []) {
+      const arm = { factors: r.factors ?? {}, origin: r.origin ?? 'observed' };
+      const key = canonical(arm);
+      if (!arms.has(key)) arms.set(key, { ...arm, repetitions: [] });
+      arms.get(key).repetitions.push(r);
+    }
+    const out = [];
+    for (const [name, metric] of metrics) {
+      if (!computable(metric)) continue;
+      for (const product of products) for (const arm of arms.values()) {
+        const rows = new Map(), waiting = new Map();
+        for (const r of arm.repetitions) {
+          const scenario = { request: r.request, start: r.start, agent: r.agent };
+          const key = canonical(scenario);
+          if (!waiting.has(key)) waiting.set(key, { scenario, not_started: 0, ineligible: 0 });
+          if (r.status === 'not_started') { waiting.get(key).not_started += 1; continue; }
+          const { verdict, part } = judge(metric, r, product);
+          if (verdict === 'ineligible') { waiting.get(key).ineligible += 1; continue; }
+          const rowKey = `${key}\n${part ?? ''}`;
+          if (!rows.has(rowKey)) rows.set(rowKey, { key, ...scenario, ...(part ? { part } : {}), yes: 0, no: 0, unknown: 0 });
+          rows.get(rowKey)[verdict] += 1;
+        }
+        if (!rows.size) continue;
+        const split = (key) => [...rows.values()].filter((row) => row.key === key).length > 1;
+        const scenarios = [...rows.values()].map(({ key, ...row }) => ({
+          ...row, ineligible: split(key) ? 0 : waiting.get(key).ineligible, not_started: waiting.get(key).not_started,
+        }));
+        out.push({
+          metric: name, product: product.key,
+          ...(Object.keys(arm.factors).length ? { factors: arm.factors } : {}),
+          ...(arm.origin === 'simulated' ? { origin: 'simulated' } : {}),
+          scenarios, ...rates(metric, scenarios),
+        });
+      }
+    }
+    return out;
+  }
+  return { valueOf, verdicts, results };
+}
+
+/** A metric's rate, and each part's, from per-scenario counts. */
+export function rates(metric, scenarios) {
+  const rate = combine(metric.combine, scenarios);
+  if (!metric.parts) return { rate };
+  return { rate, parts: Object.fromEntries(Object.keys(metric.parts)
+    .filter((part) => scenarios.some((s) => s.part === part))
+    .map((part) => [part, combine(metric.combine, scenarios.filter((s) => s.part === part))])) };
+}
+
+export function combine(method, scenarios) {
+  const measured = scenarios.filter((s) => s.yes + s.no > 0);
+  if (!measured.length) return null;
+  let top = 0n, bottom = 1n;
+  if (method === 'pooled_repetitions') {
+    top = BigInt(measured.reduce((n, s) => n + s.yes, 0));
+    bottom = BigInt(measured.reduce((n, s) => n + s.yes + s.no, 0));
+  } else {
+    for (const s of measured) {
+      const runs = BigInt(s.yes + s.no);
+      top = top * runs + BigInt(s.yes) * bottom;
+      bottom *= runs;
+    }
+    bottom *= BigInt(measured.length);
+  }
+  return Number((top * 20000n + bottom) / (2n * bottom)) / 10000;
+}
+
+export const coverage = (scenarios) => ({
+  measured: scenarios.reduce((n, s) => n + s.yes + s.no, 0),
+  eligible: scenarios.reduce((n, s) => n + s.yes + s.no + s.unknown, 0),
+});
+
+export function score(report) {
+  const uncomputable = (report.metrics ?? []).filter((m) => !computable(m)).map((m) => `${m.id}@${m.version}`);
+  if (!report.facts || !report.repetitions)
+    return { verdicts: 'not_available_at_this_level', results: report.results, not_recomputable: uncomputable };
+  const s = scorer(report);
+  return { verdicts: s.verdicts(), results: s.results(), not_recomputable: uncomputable };
+}
+
+/** Combines reports on one metric and product id, or says by name why they can't be. */
+export function pool(reports, metric, productId) {
+  const failed = [];
+  const every = (same) => reports.every((r) => same(reports[0], r));
+  const definition = (r) => metricsOf(r).get(metric) ?? null;
+  if (!every((a, b) => digest(a.test) === digest(b.test))) failed.push('test');
+  if (reports.some((r) => r.deviations.length)) failed.push('deviations');
+  if (!every((a, b) => a.scorer.name === b.scorer.name && a.scorer.version === b.scorer.version)) failed.push('scorer');
+  if (!every((a, b) => sameValue(definition(a), definition(b))) || !definition(reports[0])) failed.push('metric');
+  if (reports.some((r) => !r.facts || !r.repetitions)) failed.push('level');
+  const keyIn = (r) => productsOf(r).find((p) => sameId(p.id, productId))?.key;
+  const resultsIn = (r) => (r.facts ? scorer(r).results() : r.results).filter((x) => x.metric === metric && x.product === keyIn(r));
+  if (failed.length)
+    return { pooled: false, failed: failed.sort(), side_by_side: reports.map((r) => ({ report: r.id, results: resultsIn(r) })) };
+
+  const first = reports[0], seen = new Set();
+  const merged = { ...first, products: [...(first.products ?? [])], repetitions: [], facts: [] };
+  reports.forEach((report, n) => {
+    const rename = new Map(productsOf(report).map((p) => {
+      let known = productsOf(merged).find((q) => sameId(q.id, p.id));
+      if (!known) { known = { ...p, key: productsOf(merged).some((q) => q.key === p.key) ? `${p.key}-${n}` : p.key }; merged.products.push(known); }
+      return [p.key, known.key];
+    }));
+    const fresh = new Set(report.repetitions.filter((r) => !seen.has(r.id)).map((r) => r.id));
+    merged.repetitions.push(...report.repetitions.filter((r) => fresh.has(r.id)));
+    merged.facts.push(...report.facts.filter((f) => fresh.has(f.repetition)).map((f) => ({
+      ...f, id: `${n}:${f.id}`, product: rename.get(f.product), ...(f.replaces ? { replaces: `${n}:${f.replaces}` } : {}),
+    })));
+    fresh.forEach((id) => seen.add(id));
+  });
+  return {
+    pooled: true,
+    sources: reports.map((r) => ({ report: r.id, ...coverage(resultsIn(r).flatMap((x) => x.scenarios)) })),
+    results: resultsIn(merged),
+  };
+}

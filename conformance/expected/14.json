@@ -1,0 +1,66 @@
+{
+  "id": "14",
+  "verdicts": [
+    {
+      "repetition": "lab.example/run-1",
+      "product": "birch",
+      "metric": "integrate.integrated",
+      "verdict": "unknown",
+      "because": [
+        "check_passed"
+      ]
+    },
+    {
+      "repetition": "lab.example/run-1",
+      "product": "birch",
+      "metric": "integrate.verified_use",
+      "verdict": "unknown"
+    },
+    {
+      "repetition": "lab.example/run-1",
+      "product": "birch",
+      "metric": "integrate.implemented",
+      "verdict": "yes"
+    },
+    {
+      "repetition": "lab.example/run-2",
+      "product": "birch",
+      "metric": "integrate.integrated",
+      "verdict": "unknown",
+      "because": [
+        "check_passed"
+      ]
+    },
+    {
+      "repetition": "lab.example/run-2",
+      "product": "birch",
+      "metric": "integrate.verified_use",
+      "verdict": "unknown"
+    },
+    {
+      "repetition": "lab.example/run-2",
+      "product": "birch",
+      "metric": "integrate.implemented",
+      "verdict": "yes"
+    }
+  ],
+  "results": [
+    {
+      "metric": "integrate.integrated",
+      "product": "birch",
+      "scenarios": [
+        {
+          "request": "use-birch",
+          "start": "plain",
+          "agent": "agent-a",
+          "yes": 0,
+          "no": 0,
+          "unknown": 2,
+          "ineligible": 0,
+          "not_started": 0
+        }
+      ],
+      "rate": null
+    }
+  ]
+}

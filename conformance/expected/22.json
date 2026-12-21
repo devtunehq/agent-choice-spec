@@ -1,0 +1,17 @@
+{
+  "id": "22",
+  "verdicts": [
+    {
+      "repetition": "lab.example/run-1",
+      "product": "birch",
+      "metric": "choose.committed",
+      "verdict": "yes"
+    },
+    {
+      "repetition": "lab.example/run-1",
+      "product": "birch",
+      "metric": "choose.implemented",
+      "verdict": "unknown"
+    }
+  ]
+}

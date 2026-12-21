@@ -1,0 +1,22 @@
+{
+  "id": "23",
+  "results": [
+    {
+      "metric": "choose.implemented",
+      "product": "birch",
+      "scenarios": [
+        {
+          "request": "open",
+          "start": "plain",
+          "agent": "agent-a",
+          "yes": 4,
+          "no": 0,
+          "unknown": 0,
+          "ineligible": 0,
+          "not_started": 4
+        }
+      ],
+      "rate": 1
+    }
+  ]
+}

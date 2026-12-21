@@ -1,0 +1,23 @@
+{
+  "id": "30",
+  "pooled": true,
+  "results": [
+    {
+      "metric": "choose.implemented",
+      "product": "birch",
+      "scenarios": [
+        {
+          "request": "open",
+          "start": "plain",
+          "agent": "agent-a",
+          "yes": 1,
+          "no": 2,
+          "unknown": 0,
+          "ineligible": 0,
+          "not_started": 0
+        }
+      ],
+      "rate": 0.3333
+    }
+  ]
+}

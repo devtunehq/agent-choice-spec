@@ -1,0 +1,9 @@
+{
+  "name": "agent-choice-spec",
+  "private": true,
+  "type": "module",
+  "license": "Apache-2.0",
+  "engines": { "node": ">=22" },
+  "scripts": { "test": "node --test tools/*.test.mjs", "cases": "node tools/write-cases.mjs" },
+  "dependencies": { "ajv": "^8.17.1" }
+}

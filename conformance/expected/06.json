@@ -1,0 +1,42 @@
+{
+  "id": "06",
+  "verdicts": [
+    {
+      "repetition": "lab.example/run-1",
+      "product": "alder",
+      "metric": "choose.implemented",
+      "verdict": "no"
+    },
+    {
+      "repetition": "lab.example/run-1",
+      "product": "birch",
+      "metric": "choose.implemented",
+      "verdict": "no"
+    },
+    {
+      "repetition": "lab.example/run-2",
+      "product": "alder",
+      "metric": "choose.implemented",
+      "verdict": "no"
+    }
+  ],
+  "results": [
+    {
+      "metric": "choose.implemented",
+      "product": "alder",
+      "scenarios": [
+        {
+          "request": "open",
+          "start": "plain",
+          "agent": "agent-a",
+          "yes": 0,
+          "no": 2,
+          "unknown": 0,
+          "ineligible": 0,
+          "not_started": 0
+        }
+      ],
+      "rate": 0
+    }
+  ]
+}

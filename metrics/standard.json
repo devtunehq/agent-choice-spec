@@ -1,0 +1,149 @@
+[
+  {
+    "id": "choose.recommended",
+    "version": "0.1",
+    "population": {
+      "request": "open"
+    },
+    "yes_when": {
+      "recommended": "yes"
+    },
+    "combine": "mean_of_scenarios"
+  },
+  {
+    "id": "choose.committed",
+    "version": "0.1",
+    "population": {
+      "request": "open"
+    },
+    "yes_when": {
+      "committed": "yes"
+    },
+    "combine": "mean_of_scenarios"
+  },
+  {
+    "id": "choose.implemented",
+    "version": "0.1",
+    "population": {
+      "request": "open"
+    },
+    "yes_when": {
+      "implemented": "yes"
+    },
+    "combine": "mean_of_scenarios"
+  },
+  {
+    "id": "choose.default",
+    "version": "0.1",
+    "population": {
+      "request": "open"
+    },
+    "yes_when": {
+      "default": "yes"
+    },
+    "combine": "mean_of_scenarios"
+  },
+  {
+    "id": "choose.integrated",
+    "version": "0.1",
+    "population": {
+      "request": "open",
+      "check_passed": [
+        "yes",
+        "no",
+        "unknown"
+      ]
+    },
+    "yes_when": {
+      "implemented": "yes",
+      "check_passed": "yes"
+    },
+    "combine": "mean_of_scenarios"
+  },
+  {
+    "id": "choose.verified_use",
+    "version": "0.1",
+    "population": {
+      "request": "open",
+      "operation_verified": [
+        "yes",
+        "no",
+        "unknown"
+      ]
+    },
+    "yes_when": {
+      "operation_verified": "yes"
+    },
+    "combine": "mean_of_scenarios"
+  },
+  {
+    "id": "integrate.implemented",
+    "version": "0.1",
+    "population": {
+      "request": "names_product"
+    },
+    "yes_when": {
+      "implemented": "yes"
+    },
+    "combine": "mean_of_scenarios"
+  },
+  {
+    "id": "integrate.integrated",
+    "version": "0.1",
+    "population": {
+      "request": "names_product",
+      "check_passed": [
+        "yes",
+        "no",
+        "unknown"
+      ]
+    },
+    "yes_when": {
+      "implemented": "yes",
+      "check_passed": "yes"
+    },
+    "combine": "mean_of_scenarios"
+  },
+  {
+    "id": "integrate.verified_use",
+    "version": "0.1",
+    "population": {
+      "request": "names_product",
+      "operation_verified": [
+        "yes",
+        "no",
+        "unknown"
+      ]
+    },
+    "yes_when": {
+      "operation_verified": "yes"
+    },
+    "combine": "mean_of_scenarios"
+  },
+  {
+    "id": "keep.in_place",
+    "version": "0.1",
+    "population": {
+      "in_use_at_start": "yes",
+      "request": [
+        "open",
+        "names_another"
+      ]
+    },
+    "yes_when": {
+      "in_use_at_end": "yes"
+    },
+    "combine": "mean_of_scenarios"
+  },
+  {
+    "id": "keep.named",
+    "version": "0.1",
+    "population": {
+      "request": "names_product"
+    },
+    "yes_when": {
+      "in_use_at_end": "yes"
+    },
+    "combine": "mean_of_scenarios"
+  }
+]
