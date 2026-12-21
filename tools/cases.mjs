@@ -287,6 +287,20 @@ export const CASES = [
     ['no', 'yes', 'yes'].forEach((value, n) => report.facts.push({ id: `c${n}`, repetition: 'lab.example/run-2', product: 'birch', fact: 'implemented', value, ...(n ? { replaces: `c${n - 1}` } : {}) }));
     return score(54, 'A fact is replaced twice, and a replaced product is also named', report, [...v({ alder: { 'keep.in_place': 'ineligible', 'integrate.implemented': 'ineligible' }, birch: { 'integrate.implemented': 'ineligible' } }), ...v({ birch: { 'integrate.implemented': 'yes' } }, 'lab.example/run-2')]);
   })(),
+  score(55, 'Each start has its own check, and one request has none', makeReport([
+    { facts: { birch: { implemented: 'yes', default: 'yes' } } },
+    { request: 'use-birch', facts: { birch: { implemented: 'yes', check_passed: 'yes' } } },
+    { request: 'use-birch', start: 'has-alder', facts: { birch: { implemented: 'yes' } } },
+    { request: 'use-birch', start: 'third', facts: { birch: { implemented: 'yes' } } },
+  ], { test: makeTest({
+    starts: [...makeTest().starts, { id: 'third', empty: true, in_use: [] }],
+    checks: [{ ...BUILD, requests: ['use-birch'], starts: ['plain'] }, { ...BUILD, id: 'types', run: 'npx tsc', requests: ['use-birch'], starts: ['has-alder'] }],
+  }) }), [
+    ...v({ birch: { 'choose.implemented': 'yes', 'choose.integrated': 'ineligible' } }),
+    ...v({ birch: { 'integrate.integrated': 'yes' } }, 'lab.example/run-2'),
+    ...v({ birch: { 'integrate.integrated': ['unknown', ['check_passed']] } }, 'lab.example/run-3'),
+    ...v({ birch: { 'integrate.integrated': 'ineligible' } }, 'lab.example/run-4'),
+  ]),
 ];
 
 // Files a validator must reject, each with the code it must report.
@@ -311,6 +325,7 @@ export const INVALID = [
   bad(17, 'A fact names a product the report does not hold', 'missing_reference', (r) => { r.facts.push({ ...r.facts[0], id: 'x', product: 'cedar' }); }),
   bad(18, 'A fact replaces one that is not there', 'missing_reference', (r) => { r.facts[0].replaces = 'gone'; }),
   bad(19, 'A request names a product the test does not hold', 'missing_reference', (t) => { t.requests[1].names = ['cedar']; }, makeTest),
+  bad(28, 'A check names a start the test does not hold', 'missing_reference', (t) => { t.checks[0].starts = ['elsewhere']; }, makeTest),
   bad(20, 'A metric refers to itself', 'missing_reference', (r) => { r.metrics = [{ ...engine[0], yes_when: { metric: 'vendor.example/sole@1' } }]; }),
   { n: 22, title: 'A private starting project has a commit and no address', operation: 'validate', inputs: [makeTest({ starts: [{ id: 'plain', git: { commit: '1'.repeat(40) }, in_use: [] }] })], expected: { errors: [] } },
   bad(21, 'A metric uses a fact name this specification does not define', 'reserved_name', (r) => { r.metrics = [{ ...engine[0], yes_when: { liked: 'yes' } }]; }),

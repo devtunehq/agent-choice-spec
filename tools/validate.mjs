@@ -42,6 +42,8 @@ function checkTest(test, add) {
   const keys = new Set(test.products.map((p) => p.key));
   const refs = [...test.requests.flatMap((r) => [...(r.names ?? []), ...(r.replaces ?? [])]), ...test.starts.flatMap((s) => s.in_use), ...(test.checks ?? []).flatMap((c) => c.products ?? [])];
   for (const key of refs) if (!keys.has(key)) add('missing_reference', `product ${key}`);
+  for (const list of ['requests', 'starts']) for (const id of (test.checks ?? []).flatMap((c) => c[list] ?? []))
+    if (!test[list].some((x) => x.id === id)) add('missing_reference', `check ${list} ${id}`);
   for (const s of test.starts) {
     const sources = [s.empty === true, /^([0-9a-f]{40}|[0-9a-f]{64})$/.test(s.git?.commit ?? ''), /^[0-9a-f]{64}$/.test(s.archive?.sha256 ?? '')];
     if (sources.filter(Boolean).length !== 1 || [s.empty, s.git, s.archive].filter(Boolean).length !== 1) add('start_not_pinned', `start ${s.id}`);

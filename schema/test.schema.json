@@ -351,6 +351,22 @@
           "minItems": 1,
           "uniqueItems": true
         },
+        "requests": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/localId"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "starts": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/localId"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
         "before": {
           "enum": [
             "passes",

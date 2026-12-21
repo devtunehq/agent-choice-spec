@@ -34,7 +34,7 @@ A source is `git` with a full `commit` of 40 or 64 lowercase hexadecimal charact
 
 ### Checks
 
-A `project` check runs a command on what the agent left. An `operation` check watches the application perform a named operation with a product. Each has an `id`, a `type`, and a `timeout_seconds`. `before` says what the check does on the untouched project: `passes`, or `any` when it may fail there, as a test for the requested feature does. Without it the check must pass there first. An operation check has an `operation`, a plain statement of what success proves. `products` limits a check to the products listed. Without it the check covers every product.
+A `project` check runs a command on what the agent left. An `operation` check watches the application perform a named operation with a product. Each has an `id`, a `type`, and a `timeout_seconds`. `before` says what the check does on the untouched project: `passes`, or `any` when it may fail there, as a test for the requested feature does. Without it the check must pass there first. An operation check has an `operation`, a plain statement of what success proves. `products`, `requests` and `starts` limit a check to the ones listed, so two starting projects can each have their own build. Without them the check covers everything.
 
 ### The digest of a test
 

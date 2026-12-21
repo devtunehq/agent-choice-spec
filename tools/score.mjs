@@ -56,15 +56,16 @@ export function scorer(report) {
     const key = `${f.repetition}\n${f.product}\n${f.fact}`;
     values.set(key, values.has(key) && values.get(key) !== f.value ? 'unknown' : f.value);
   }
-  const covered = (type, product) =>
+  const covered = (type, product, { request, start }) =>
     (report.test.checks ?? []).some((c) => c.type === type
+      && (c.requests ?? [request]).includes(request) && (c.starts ?? [start]).includes(start)
       && (!c.products || c.products.some((k) => sameId(products.find((p) => p.key === k).id, product.id))));
 
   function valueOf(repetition, product, name) {
     if (DERIVED.includes(name)) return derive(report, repetition, product, name);
     const recorded = values.get(`${repetition.id}\n${product.key}\n${name}`);
     if (recorded) return recorded;
-    return CHECK_FACT[name] && !covered(CHECK_FACT[name], product) ? 'not_tested' : 'unknown';
+    return CHECK_FACT[name] && !covered(CHECK_FACT[name], product, repetition) ? 'not_tested' : 'unknown';
   }
 
   /** Evaluates a condition: its value, and the entries that gave a no or an unknown. */
