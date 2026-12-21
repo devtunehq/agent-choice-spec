@@ -1,0 +1,36 @@
+{
+  "id": "50",
+  "verdicts": [
+    {
+      "repetition": "lab.example/run-1",
+      "product": "birch",
+      "metric": "vendor.example/all@1",
+      "verdict": "yes"
+    },
+    {
+      "repetition": "lab.example/run-1",
+      "product": "birch",
+      "metric": "vendor.example/either@1",
+      "verdict": "no",
+      "because": [
+        "committed",
+        "default"
+      ]
+    },
+    {
+      "repetition": "lab.example/run-1",
+      "product": "birch",
+      "metric": "choose.integrated",
+      "verdict": "ineligible"
+    },
+    {
+      "repetition": "lab.example/run-1",
+      "product": "alder",
+      "metric": "vendor.example/all@1",
+      "verdict": "unknown",
+      "because": [
+        "implemented"
+      ]
+    }
+  ]
+}

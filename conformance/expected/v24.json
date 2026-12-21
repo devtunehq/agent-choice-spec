@@ -1,0 +1,7 @@
+{
+  "id": "v24",
+  "errors": [
+    "duplicate_id",
+    "missing_reference"
+  ]
+}

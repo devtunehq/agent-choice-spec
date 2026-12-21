@@ -1,7 +1,7 @@
 // Reference validator. Shape comes from the JSON Schemas; every other rule is in specification/record.md.
 import { readFileSync } from 'node:fs';
 import Ajv from 'ajv/dist/2020.js';
-import { DERIVED, FACTS, VERSION, computable, metricsOf, productsOf, rates, sameValue, scorer } from './score.mjs';
+import { DERIVED, FACTS, VERSION, computable, metricsOf, productsOf, refersTo, rates, sameValue, scorer } from './score.mjs';
 
 const schema = (name) => JSON.parse(readFileSync(new URL(`../schema/${name}.schema.json`, import.meta.url), 'utf8'));
 const ajv = new Ajv({ allErrors: true, strict: false });
@@ -93,7 +93,7 @@ function checkReport(report, add, errors) {
     for (const [name, want] of Object.entries(condition)) {
       if (name === 'any') want.forEach((c) => checkCondition(c, where));
       else if (name === 'no_other_product') checkCondition(want, where);
-      else if (name === 'metric') need(metrics.has(want), `${where} metric ${want}`);
+      else if (name === 'metric') need(metrics.has(want) && computable(metrics.get(want)), `${where} metric ${want}`);
       else if (![...FACTS, ...DERIVED].includes(name) && !hasDomain(name)) add('reserved_name', `${where} ${name}`);
       else if ([want].flat().some((v) => !(name === 'request' ? REQUESTS : VALUES).includes(v))) add('schema', `${where} ${name} has a value it cannot take`);
     }
@@ -118,9 +118,7 @@ function checkReport(report, add, errors) {
 
 function loops(metric, metrics, path = []) {
   if (path.includes(metric)) return true;
-  const refs = (c) => Object.entries(c ?? {}).flatMap(([k, v]) => (k === 'metric' ? [v] : k === 'any' ? v.flatMap(refs) : k === 'no_other_product' ? refs(v) : []));
-  const rules = metric.parts ? Object.values(metric.parts) : [metric];
-  return rules.flatMap((r) => [r.population, r.yes_when, r.unknown_when].flatMap(refs)).some((id) => metrics.has(id) && loops(metrics.get(id), metrics, [...path, metric]));
+  return refersTo(metric).some((id) => metrics.has(id) && loops(metrics.get(id), metrics, [...path, metric]));
 }
 
 function checkResults(report, metrics, products, add) {

@@ -146,7 +146,6 @@
           "request": "open",
           "start": "plain",
           "agent": "agent-a",
-          "measured_at": "2026-12-01",
           "status": "not_started",
           "reason": "budget",
           "id": "lab.example/run-4",

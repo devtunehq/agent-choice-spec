@@ -181,6 +181,16 @@
               "commit": "3333333333333333333333333333333333333333"
             },
             "in_use": []
+          },
+          {
+            "id": "has-alder",
+            "git": {
+              "url": "https://git.example/starter-alder",
+              "commit": "2222222222222222222222222222222222222222"
+            },
+            "in_use": [
+              "alder"
+            ]
           }
         ],
         "agents": [

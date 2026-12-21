@@ -31,7 +31,7 @@ A reader may combine reports into one result when all of these hold. Each failur
 | The tests have the same digest | `test` |
 | No report has deviations | `deviations` |
 | The reports have the same scorer name and version | `scorer` |
-| The metric has the same definition in each report | `metric` |
+| The metric, and every metric it refers to, has the same definition in each report | `metric` |
 | Each report’s facts are present | `level` |
 
 Products are joined by `id`. A repetition whose id appears in several reports is counted once, using the first report given. Then calculate the result from all repetitions together, as if they were in one report. The pooled result must name each source with its own measured and eligible counts, before repeats are removed.

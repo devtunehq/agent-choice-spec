@@ -33,7 +33,7 @@ Each entry evaluates to `yes`, `no` or `unknown`.
 - **A fact entry** is `yes` when the value is listed. Otherwise it is `unknown` when the value is `unknown`, and `no` when it is anything else. An entry that lists `unknown` is therefore `yes` for an unknown value.
 - **`any`** is `yes` when one condition is `yes`. Otherwise it is `unknown` when one is `unknown`, and otherwise `no`.
 - **`no_other_product`** is `no` when the condition is `yes` for another product, and otherwise `yes`. An unknown fact about another product does not block a credit.
-- **`metric`** is the verdict. `ineligible` counts as `no`. References must not form a loop. A loop is a `missing_reference`.
+- **`metric`** is the verdict. `ineligible` counts as `no`. References must not form a loop. A loop is a `missing_reference`, and so is a reference to a metric that has no rule.
 - **The whole condition** is `no` when any entry is `no`. Otherwise it is `unknown` when any entry is `unknown`, and otherwise `yes`. An empty condition is `yes`.
 
 ## Verdict
@@ -50,7 +50,7 @@ For a metric with `parts`, use the first part whose verdict is not `ineligible`.
 
 ### Because
 
-A scorer should say why a verdict is `no` or `unknown`. It lists the names of the entries that gave that value, without repeats, in alphabetical order. For `any`, `no` lists the entries of every condition inside it and `unknown` lists those of the conditions that were `unknown`. `no_other_product` and `metric` list themselves. A verdict from step 2 lists `unknown_when`. A verdict from an unknown population lists the entries of the population.
+A scorer should say why a verdict is `no` or `unknown`. It lists the names of the entries that gave that value, without repeats, in alphabetical order. For `any`, look inside the conditions that gave the value and list the entries that gave it there, so an entry that held is never listed. `no_other_product` and `metric` list themselves. A verdict from step 2 lists `unknown_when`. A verdict from an unknown population lists the entries of the population.
 
 ## Results
 

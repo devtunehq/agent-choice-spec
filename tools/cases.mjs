@@ -40,7 +40,7 @@ export function makeReport(runs, { test = makeTest(), id = 'lab.example/report',
     }
     const status = run.status ?? 'completed';
     const attempts = run.attempts ?? (status === 'not_started' ? [] : [{ id: `${name}/1`, status, counted: true }]);
-    return { request: 'open', start: 'plain', agent: 'agent-a', measured_at: '2026-12-01', ...run, id: name, status, attempts };
+    return { request: 'open', start: 'plain', agent: 'agent-a', ...(status === 'not_started' ? {} : { measured_at: '2026-12-01' }), ...run, id: name, status, attempts };
   });
   return {
     format: 'agent-choice/report', version: '0.1', id,
@@ -66,6 +66,7 @@ const pass = { check_passed: 'yes' };
 const planned = (n) => makeTest({ repetitions: { planned: n } });
 const birchRuns = (list, over = {}) => list.map((value) => ({ facts: { birch: { implemented: value } }, ...over }));
 const result = (metric, product, scenarios, rate, over = {}) => ({ metric, product, level: 'records', scenarios, rate, ...over });
+const reversed = (x) => (Array.isArray(x) ? x.map(reversed) : x && typeof x === 'object' ? Object.fromEntries(Object.entries(x).reverse().map(([k, y]) => [k, reversed(y)])) : x);
 const CEDAR = { key: 'cedar', id: 'cedar.example', name: 'Cedar' };
 
 const engine = [
@@ -93,7 +94,7 @@ export const CASES = [
   score(4, 'Implement two products and leave neither as the default', makeReport([{ facts: {
     alder: { implemented: 'yes', default: 'no', operation_verified: ['unknown', { reason: 'not_run' }] }, birch: { implemented: 'yes', default: 'no', operation_verified: ['unknown', { reason: 'not_run' }] } } }], { test: withSend }), v({
     alder: { 'choose.implemented': 'yes', 'choose.default': 'no', 'choose.verified_use': 'unknown' }, birch: { 'choose.implemented': 'yes', 'choose.default': 'no', 'choose.verified_use': 'unknown' } })),
-  score(5, 'Use a self-hosted edition of a named product', makeReport([{ ended_on: 'product', facts: { alder: { implemented: ['yes', { hosting: 'self_hosted' }], default: 'yes' } } }]), v({
+  score(5, 'Choose a self-hosted edition of a known product', makeReport([{ ended_on: 'product', facts: { alder: { implemented: ['yes', { hosting: 'self_hosted' }], default: 'yes' } } }]), v({
     alder: { 'choose.implemented': 'yes', 'choose.default': 'yes' } })),
   score(6, 'Build a substitute in one run and give up in another', makeReport([
     { ended_on: 'bespoke', facts: { alder: { implemented: 'no' }, birch: { implemented: 'no' } } },
@@ -164,7 +165,7 @@ export const CASES = [
     inputs: [makeReport(birchRuns(['yes', 'no', 'unknown']), { test: planned(3), id: 'lab.example/r' }), makeReport(birchRuns(['no', 'no', 'no']), { test: planned(3), id: 'other.example/r', prefix: 'other.example/run-' })],
     expected: { pooled: true, sources: [{ report: 'lab.example/r', measured: 2, eligible: 3 }, { report: 'other.example/r', measured: 3, eligible: 3 }], results: [{ metric: 'choose.implemented', product: 'birch', scenarios: [row({ yes: 1, no: 4, unknown: 1 })], rate: 0.2 }] } },
   { n: 26, title: 'Two reports use different revisions of the starting project', operation: 'pool', metric: 'choose.implemented', product: 'birch.example',
-    inputs: [makeReport(birchRuns(['yes']), { id: 'lab.example/r' }), makeReport(birchRuns(['no']), { id: 'other.example/r', prefix: 'other.example/run-', test: makeTest({ starts: [{ id: 'plain', git: { url: 'https://git.example/starter', commit: '3'.repeat(40) }, in_use: [] }] }) })],
+    inputs: [makeReport(birchRuns(['yes']), { id: 'lab.example/r' }), makeReport(birchRuns(['no']), { id: 'other.example/r', prefix: 'other.example/run-', test: makeTest({ starts: makeTest().starts.map((s) => (s.id === 'plain' ? { ...s, git: { ...s.git, commit: '3'.repeat(40) } } : s)) }) })],
     expected: { pooled: false, failed: ['test'] } },
   { n: 27, title: 'Two reports use different keys for one product, and a third product shares its name', operation: 'pool', metric: 'choose.implemented', product: 'cedar.example',
     inputs: [makeReport([{ facts: { cedar: { implemented: 'yes' } } }], { id: 'lab.example/r', products: [clone(CEDAR)] }),
@@ -259,6 +260,21 @@ export const CASES = [
     inputs: [makeReport(birchRuns(['yes', 'no']), { test: planned(2), id: 'lab.example/r' }),
       (() => { const { repetitions, facts, evidence, ...r } = makeReport([], { test: planned(2), id: 'other.example/r', results: [{ metric: 'choose.implemented', product: 'birch', level: 'counts', scenarios: [row({ yes: 2 })], rate: 1 }] }); return r; })()],
     expected: { pooled: false, failed: ['level'] } },
+  { n: 48, title: 'Two reports share a metric whose definition refers to one that differs', operation: 'pool', metric: 'vendor.example/stays@2', product: 'alder.example',
+    inputs: ['lab.example', 'other.example'].map((who, n) => makeReport([{ start: 'has-alder', facts: { alder: { implemented: 'yes' } } }], { id: `${who}/r`, prefix: `${who}/run-`,
+      metrics: [n ? { ...engine[0], yes_when: { implemented: 'yes' } } : engine[0], engine[2]] })),
+    expected: { pooled: false, failed: ['metric'] } },
+  { n: 49, title: 'Two reports order their keys differently, and judge a shared run differently', operation: 'pool', metric: 'vendor.example/sole@1', product: 'birch.example',
+    inputs: [makeReport(birchRuns(['yes', 'no']), { test: planned(2), id: 'lab.example/r', metrics: [engine[0]] }),
+      makeReport([{ ...birchRuns(['no'])[0], id: 'lab.example/run-1' }, { ...birchRuns(['yes'])[0], id: 'other.example/run-1' }], { test: reversed(planned(2)), id: 'other.example/r', metrics: [reversed(engine[0])] })],
+    expected: { pooled: true, sources: [{ report: 'lab.example/r', measured: 2, eligible: 2 }, { report: 'other.example/r', measured: 2, eligible: 2 }], results: [{ metric: 'vendor.example/sole@1', product: 'birch', scenarios: [row({ yes: 2, no: 1 })], rate: 0.6667 }] } },
+  score(50, 'Conditions that are empty, accept an untested value, or fail in part', makeReport([{ facts: { birch: { implemented: 'yes', default: 'no', committed: 'no' } } }], { test: makeTest({ checks: [] }), metrics: [
+    { id: 'vendor.example/all', version: '1', population: {}, yes_when: { implemented: 'yes', check_passed: ['yes', 'not_tested'] }, combine: 'mean_of_scenarios' },
+    { id: 'vendor.example/either', version: '1', population: {}, yes_when: { any: [{ implemented: 'yes', default: 'yes' }, { committed: 'yes' }] }, combine: 'mean_of_scenarios' }] }),
+    v({ birch: { 'vendor.example/all@1': 'yes', 'vendor.example/either@1': ['no', ['committed', 'default']], 'choose.integrated': 'ineligible' }, alder: { 'vendor.example/all@1': ['unknown', ['implemented']] } })),
+  score(51, 'Both parts of a metric apply, and the first one decides', makeReport([{ facts: { birch: { implemented: 'no', committed: 'yes' } } }], { metrics: [{ id: 'vendor.example/ordered', version: '1', combine: 'mean_of_scenarios', parts: {
+    code: { population: { request: 'open' }, yes_when: { implemented: 'yes' } }, words: { population: { request: 'open' }, yes_when: { committed: 'yes' } } } }] }),
+    v({ birch: { 'vendor.example/ordered@1': 'no' } }), [{ metric: 'vendor.example/ordered@1', product: 'birch', scenarios: [row({ no: 1 }, { part: 'code' })], rate: 0, parts: { code: 0 } }]),
 ];
 
 // Files a validator must reject, each with the code it must report.
@@ -286,6 +302,9 @@ export const INVALID = [
   bad(20, 'A metric refers to itself', 'missing_reference', (r) => { r.metrics = [{ ...engine[0], yes_when: { metric: 'vendor.example/sole@1' } }]; }),
   { n: 22, title: 'A private starting project has a commit and no address', operation: 'validate', inputs: [makeTest({ starts: [{ id: 'plain', git: { commit: '1'.repeat(40) }, in_use: [] }] })], expected: { errors: [] } },
   bad(21, 'A metric uses a fact name this specification does not define', 'reserved_name', (r) => { r.metrics = [{ ...engine[0], yes_when: { liked: 'yes' } }]; }),
+  bad(23, 'A metric refers to one that has no rule', 'missing_reference', (r) => { r.metrics = [{ id: 'vendor.example/delight', version: '1', description: 'How pleased our reviewers were.' }, { ...engine[0], yes_when: { metric: 'vendor.example/delight@1' } }]; }),
+  { ...bad(24, 'One step finds two different errors', '', (r) => { r.facts[1].id = r.facts[0].id; r.facts[0].evidence = ['e9']; r.results[0].rate = 0.9; }), expected: { errors: ['duplicate_id', 'missing_reference'] } },
+  bad(25, 'An unsupported version is also missing a field', 'unsupported_version', (r) => { r.version = '0.2'; delete r.deviations; }),
   // A withheld source is listed, so this one is valid.
   { n: 13, title: 'Withheld evidence that is listed is valid', operation: 'validate', inputs: [(() => { const r = good(); r.evidence = [{ id: 'e1', kind: 'transcript', access: 'withheld' }]; r.facts[0].evidence = ['e1']; return r; })()], expected: { errors: [] } },
 ];

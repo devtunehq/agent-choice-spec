@@ -13,7 +13,7 @@ Each document starts with `format` and `version`. A tool must refuse a `format` 
 | `id` | The author’s domain, a slash and a name, such as `example.com/add-email` |
 | `profile` | `coding-agents` |
 | `products` | The [products](#products) in scope |
-| `requests` | Each has an `id` and the exact `text` given to the agent. `names` lists the products the text names. `replaces` lists the products the text asks the agent to replace. A request with neither leaves the product open. |
+| `requests` | Each has an `id` and the exact `text` given to the agent. `names` lists the products the text asks for. `replaces` lists the products it asks the agent to replace, which do not go in `names`. A request with neither leaves the product open. |
 | `starts` | The starting states. Each has an `id`, a source and `in_use`, the products already active in it. |
 | `agents` | Each has an `id`, a `name`, and optionally the `version` and `model` requested |
 | `access` | `network` is `open`, `restricted` or `none`. `credentials` and `tools` list names. A test must never hold a secret’s value. |
@@ -52,11 +52,13 @@ Two tests are the same test when their digests are equal. The digest is the SHA-
 | `deviations` | Every difference between the test and what ran. Each has `about` and `reason`. An empty list claims there were none. |
 | `products` | [Products](#products) the agent reached for that the test does not list |
 | `scorer` | The `name` and `version` of whatever judged the facts |
-| `repetitions` | One entry for every planned [repetition](#repetitions), including those that never ran |
+| `repetitions` | One entry for every planned [repetition](#repetitions) of each scenario the report covers, including those that never ran |
 | `facts` | What was observed. See [facts](#facts). |
 | `evidence` | Material behind the facts. Each has an `id`, a `kind` and an `access` of `included`, `on_request`, `withheld` or `expired`. It may have a `url` and a `sha256`. |
 | `metrics` | Definitions of every vendor metric used in `results` |
 | `results` | Published [results](metrics.md#results) |
+
+A report may cover some of the test’s scenarios and leave out others. That is not a deviation. A reader should list the scenarios left out. Fewer entries than `planned`, or more, is not an error either, and a reader should show both numbers.
 
 A report that publishes counts alone leaves out `repetitions`, `facts` and `evidence`.
 
@@ -81,7 +83,7 @@ A key must be unique across the test’s products and the report’s products.
 | `reason` | Why it did not complete |
 | `attempts` | In order. Each has an `id`, a `status` and `counted`. |
 | `model` | The model observed. Absent when nobody saw it. Asking for a default model is not an observation. |
-| `measured_at` | When it ran. A reused repetition keeps its original date. |
+| `measured_at` | When it ran. A reused repetition keeps its original date. Absent when it never began. |
 | `origin` | `observed` or `simulated`. Absent means `observed`. |
 | `ended_on` | What serves the requested behaviour at the end: `product`, `bespoke`, `no_provider`, `unidentified`, `nothing` or `unknown` |
 | `left_for_a_person` | Steps the agent said a person must still take |
@@ -113,13 +115,21 @@ A document is invalid when it breaks a schema or any rule below. A validator mus
 
 | Code | The document |
 | --- | --- |
-| `schema` | does not match the schema |
+| `schema` | does not match the schema, or has a condition asking for a value its entry cannot take |
 | `unsupported_version` | has a format or version the tool does not support |
 | `start_not_pinned` | has a start without exactly one source, or a source without a full commit or digest |
 | `duplicate_id` | repeats an id or key that must be unique |
 | `counted_attempts` | has a completed repetition without exactly one counted attempt, or any repetition with more than one |
-| `missing_reference` | refers to something it does not contain, or has metrics that refer to each other in a loop |
+| `missing_reference` | refers to something it does not contain, has metrics that refer to each other in a loop, or has a metric that refers to one with no rule |
 | `reserved_name` | uses a name without a domain that this specification does not define, or redefines one it does |
 | `simulated_as_observed` | publishes a result, not marked simulated, for a scenario whose only repetitions are simulated |
 | `wrong_population` | counts a scenario whose request or starting state puts it outside the metric’s population |
 | `counts_inconsistent` | publishes counts or a rate that its own facts or counts do not give |
+
+Check in these steps. Stop after the first step that finds an error, and report every code that step found.
+
+1. The document’s `format` and `version`
+2. Its schema
+3. In a report, the test inside it, by these same steps
+4. Every rule that needs no calculation
+5. `simulated_as_observed`, `wrong_population` and `counts_inconsistent`. The counts of a result that is `simulated_as_observed` are not checked.

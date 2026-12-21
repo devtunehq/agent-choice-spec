@@ -1,0 +1,34 @@
+{
+  "id": "51",
+  "verdicts": [
+    {
+      "repetition": "lab.example/run-1",
+      "product": "birch",
+      "metric": "vendor.example/ordered@1",
+      "verdict": "no"
+    }
+  ],
+  "results": [
+    {
+      "metric": "vendor.example/ordered@1",
+      "product": "birch",
+      "scenarios": [
+        {
+          "request": "open",
+          "start": "plain",
+          "agent": "agent-a",
+          "yes": 0,
+          "no": 1,
+          "unknown": 0,
+          "ineligible": 0,
+          "not_started": 0,
+          "part": "code"
+        }
+      ],
+      "rate": 0,
+      "parts": {
+        "code": 0
+      }
+    }
+  ]
+}

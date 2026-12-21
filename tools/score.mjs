@@ -20,6 +20,11 @@ export const sameValue = (a, b) => canonical(a) === canonical(b);
 export function metricsOf(report) {
   return new Map([...STANDARD.map((m) => [m.id, m]), ...(report.metrics ?? []).map((m) => [`${m.id}@${m.version}`, m])]);
 }
+/** The metrics a definition refers to directly. */
+export function refersTo(metric) {
+  const inside = (c) => Object.entries(c ?? {}).flatMap(([k, v]) => (k === 'metric' ? [v] : k === 'any' ? v.flatMap(inside) : k === 'no_other_product' ? inside(v) : []));
+  return (metric.parts ? Object.values(metric.parts) : [metric]).flatMap((r) => [r.population, r.yes_when, r.unknown_when].flatMap(inside));
+}
 export const computable = (metric) => Boolean(metric.parts ?? metric.yes_when);
 
 /** The products of a report: the test's, then its own. */
@@ -201,7 +206,11 @@ export function score(report) {
 export function pool(reports, metric, productId) {
   const failed = [];
   const every = (same) => reports.every((r) => same(reports[0], r));
-  const definition = (r) => metricsOf(r).get(metric) ?? null;
+  const definition = (r) => {
+    const metrics = metricsOf(r), found = new Map(), next = [metric];
+    for (const id of next) if (metrics.has(id) && !found.has(id)) { found.set(id, metrics.get(id)); next.push(...refersTo(metrics.get(id))); }
+    return found.size ? Object.fromEntries(found) : null;
+  };
   if (!every((a, b) => digest(a.test) === digest(b.test))) failed.push('test');
   if (reports.some((r) => r.deviations.length)) failed.push('deviations');
   if (!every((a, b) => a.scorer.name === b.scorer.name && a.scorer.version === b.scorer.version)) failed.push('scorer');
