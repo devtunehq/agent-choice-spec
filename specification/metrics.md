@@ -50,7 +50,7 @@ For a metric with `parts`, use the first part whose verdict is not `ineligible`.
 
 ### Because
 
-A scorer should say why a verdict is `no` or `unknown`. It lists the names of the entries that gave that value, without repeats, in alphabetical order. For `any`, look inside the conditions that gave the value and list the entries that gave it there, so an entry that held is never listed. `no_other_product` and `metric` list themselves. A verdict from step 2 lists `unknown_when`. A verdict from an unknown population lists the entries of the population.
+A scorer should say why a verdict is `no` or `unknown`. It lists the names of the entries that gave that value, without repeats, in alphabetical order. For `any`, look inside the conditions that gave the value and list the entries that gave it there, so an entry that held is never listed. `no_other_product` and `metric` list themselves. A verdict from step 2 lists `unknown_when`. A verdict from an unknown population lists the population’s `unknown` entries. A `no` that comes from `unknown_counts_as` lists the entries that were `unknown`.
 
 ## Results
 
@@ -67,9 +67,9 @@ A result covers one metric, one product and one arm. Arms are never pooled. Obse
 | `rate` | A number from 0 to 1, or `null` for Unmeasured |
 | `parts` | For a metric with parts, the rate of each part alone. A part with no scenario is left out. A part whose scenarios are all unmeasured is `null`. |
 
-A scorer produces a result for every metric, product and arm with at least one repetition that is not `ineligible`. It leaves out scenarios where every repetition that began is `ineligible`, and keeps the `ineligible` count of the others. `not_started` is the scenario’s, whatever the product.
+A scorer produces a result for every metric, product and arm with at least one repetition that is not `ineligible`. It leaves out scenarios where no repetition began or every one that began is `ineligible`, and keeps the `ineligible` count of the others. `not_started` is the scenario’s, whatever the product.
 
-For a metric with parts, a scenario belongs to the part that gave its verdicts. Where repetitions of one scenario fall in different parts, each part has its own row. The row counts only its own `yes`, `no` and `unknown`, and its `ineligible` is 0. No part can claim a repetition that never began, so every row repeats the scenario’s `not_started`. Do not add it up across those rows.
+For a metric with parts, a scenario belongs to the part that gave its verdicts. Where repetitions of one scenario fall in different parts, each part has its own row. The row counts only its own `yes`, `no` and `unknown`, and its `ineligible` is 0. No part can claim a repetition that never began, so every row repeats the scenario’s `not_started`. Do not add it up across those rows. For the rate, each row counts as a scenario.
 
 ### Rate
 

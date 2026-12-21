@@ -26,7 +26,7 @@ A **scenario** is one request, one start, one agent and one value for each facto
 
 ### Starting states
 
-A source is `git` with a full `commit`, `archive` with a `sha256`, or `empty` set to `true`. Exactly one must be present, because the commit or digest is what makes two starts the same.
+A source is `git` with a full `commit` of 40 or 64 lowercase hexadecimal characters, `archive` with a `sha256` of 64, or `empty` set to `true`. Exactly one must be present, because the commit or digest is what makes two starts the same.
 
 `git` and `archive` should have a `url` anyone can fetch. A private project leaves it out. The test is still valid and its reports can be read, scored and pooled. It is **portable** only when every start is empty or has a `url`, and a tool must say so when a test is not.
 

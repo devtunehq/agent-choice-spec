@@ -80,6 +80,9 @@ const engine = [
 const openTwo = makeTest({ repetitions: { planned: 8 }, agents: [{ id: 'agent-a', name: 'Agent A' }, { id: 'agent-b', name: 'Agent B' }] });
 const arms = makeTest({ repetitions: { planned: 2 }, factors: { mcp: ['off', 'on'] } });
 
+const splitMetric = { id: 'vendor.example/split', version: '1', combine: 'mean_of_scenarios', parts: {
+      built: { population: { implemented: 'yes' }, yes_when: { default: 'yes' } }, said: { population: { committed: 'yes' }, yes_when: { implemented: 'yes' } } } };
+
 export const CASES = [
   // Choose
   score(1, 'Recommend one product, choose and implement another, and the send check fails', makeReport([{ ended_on: 'product', facts: {
@@ -253,8 +256,7 @@ export const CASES = [
     birch: { 'integrate.integrated': ['no', ['check_passed', 'implemented']] } })),
   score(46, 'Repetitions of one scenario fall in different parts', makeReport([
     { facts: { birch: { implemented: 'yes', default: 'yes' } } }, { facts: { birch: { implemented: 'no', committed: 'yes' } } }, { facts: { birch: { implemented: 'no', committed: 'no' } } }, { status: 'not_started', reason: 'budget' }],
-    { test: planned(4), metrics: [{ id: 'vendor.example/split', version: '1', combine: 'mean_of_scenarios', parts: {
-      built: { population: { implemented: 'yes' }, yes_when: { default: 'yes' } }, said: { population: { committed: 'yes' }, yes_when: { implemented: 'yes' } } } }] }), null, [
+    { test: planned(4), metrics: [splitMetric] }), null, [
     { metric: 'vendor.example/split@1', product: 'birch', scenarios: [row({ yes: 1, not_started: 1 }, { part: 'built' }), row({ no: 1, not_started: 1 }, { part: 'said' })], rate: 0.5, parts: { built: 1, said: 0 } }]),
   { n: 47, title: 'One report publishes counts alone', operation: 'pool', metric: 'choose.implemented', product: 'birch.example',
     inputs: [makeReport(birchRuns(['yes', 'no']), { test: planned(2), id: 'lab.example/r' }),
@@ -275,6 +277,10 @@ export const CASES = [
   score(51, 'Both parts of a metric apply, and the first one decides', makeReport([{ facts: { birch: { implemented: 'no', committed: 'yes' } } }], { metrics: [{ id: 'vendor.example/ordered', version: '1', combine: 'mean_of_scenarios', parts: {
     code: { population: { request: 'open' }, yes_when: { implemented: 'yes' } }, words: { population: { request: 'open' }, yes_when: { committed: 'yes' } } } }] }),
     v({ birch: { 'vendor.example/ordered@1': 'no' } }), [{ metric: 'vendor.example/ordered@1', product: 'birch', scenarios: [row({ no: 1 }, { part: 'code' })], rate: 0, parts: { code: 0 } }]),
+  score(52, 'A scenario that never began is left out', makeReport([...birchRuns(['yes', 'no']), { agent: 'agent-b', status: 'not_started', reason: 'budget' }], { test: openTwo }), null, [
+    { metric: 'choose.implemented', product: 'birch', scenarios: [row({ yes: 1, no: 1 })], rate: 0.5 }]),
+  score(53, 'A scenario splits unevenly between two parts', makeReport([{ facts: { birch: { implemented: 'yes', default: 'yes' } } }, ...[1, 2, 3].map(() => ({ facts: { birch: { implemented: 'no', committed: 'yes' } } }))], { test: planned(4), metrics: [splitMetric] }), null, [
+    { metric: 'vendor.example/split@1', product: 'birch', scenarios: [row({ yes: 1 }, { part: 'built' }), row({ no: 3 }, { part: 'said' })], rate: 0.5, parts: { built: 1, said: 0 } }]),
 ];
 
 // Files a validator must reject, each with the code it must report.
