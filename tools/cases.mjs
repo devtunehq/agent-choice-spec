@@ -272,7 +272,7 @@ export const INVALID = [
   bad(5, 'A fact cites evidence the report does not list', 'missing_reference', (r) => { r.facts[0].evidence = ['e9']; }),
   bad(6, 'Simulated runs are published as observed', 'simulated_as_observed', (r) => { r.repetitions.forEach((x) => { x.origin = 'simulated'; }); }),
   bad(7, 'A choice metric counts a request that names the product', 'wrong_population', (r) => { delete r.repetitions; delete r.facts; delete r.evidence; r.results = [{ metric: 'choose.implemented', product: 'birch', level: 'counts', scenarios: [row({ yes: 3, no: 1 }, { request: 'use-birch' })], rate: 0.75 }]; }),
-  bad(8, 'A starting project has no revision', 'start_not_fetchable', (r) => { delete r.starts[0].git.commit; }, makeTest),
+  bad(8, 'A starting project has no revision', 'start_not_pinned', (r) => { delete r.starts[0].git.commit; }, makeTest),
   bad(9, 'A vendor metric reuses a standard name', 'reserved_name', (r) => { r.metrics = [{ ...engine[0], id: 'choose.implemented' }]; }),
   bad(10, 'A fact has a name this specification does not define', 'reserved_name', (r) => { r.facts[0].fact = 'liked'; }),
   bad(11, 'The version is not one the tool supports', 'unsupported_version', (r) => { r.version = '0.2'; }),
@@ -284,6 +284,7 @@ export const INVALID = [
   bad(18, 'A fact replaces one that is not there', 'missing_reference', (r) => { r.facts[0].replaces = 'gone'; }),
   bad(19, 'A request names a product the test does not hold', 'missing_reference', (t) => { t.requests[1].names = ['cedar']; }, makeTest),
   bad(20, 'A metric refers to itself', 'missing_reference', (r) => { r.metrics = [{ ...engine[0], yes_when: { metric: 'vendor.example/sole@1' } }]; }),
+  { n: 22, title: 'A private starting project has a commit and no address', operation: 'validate', inputs: [makeTest({ starts: [{ id: 'plain', git: { commit: '1'.repeat(40) }, in_use: [] }] })], expected: { errors: [] } },
   bad(21, 'A metric uses a fact name this specification does not define', 'reserved_name', (r) => { r.metrics = [{ ...engine[0], yes_when: { liked: 'yes' } }]; }),
   // A withheld source is listed, so this one is valid.
   { n: 13, title: 'Withheld evidence that is listed is valid', operation: 'validate', inputs: [(() => { const r = good(); r.evidence = [{ id: 'e1', kind: 'transcript', access: 'withheld' }]; r.facts[0].evidence = ['e1']; return r; })()], expected: { errors: [] } },

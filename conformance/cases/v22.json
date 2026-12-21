@@ -1,0 +1,74 @@
+{
+  "id": "v22",
+  "title": "A private starting project has a commit and no address",
+  "operation": "validate",
+  "inputs": [
+    {
+      "format": "agent-choice/test",
+      "version": "0.1",
+      "id": "lab.example/add-email",
+      "profile": "coding-agents",
+      "products": [
+        {
+          "key": "alder",
+          "id": "alder.example",
+          "name": "Alder",
+          "packages": [
+            "pkg:npm/alder"
+          ]
+        },
+        {
+          "key": "birch",
+          "id": "birch.example",
+          "name": "Birch",
+          "packages": [
+            "pkg:npm/birch"
+          ]
+        }
+      ],
+      "requests": [
+        {
+          "id": "open",
+          "text": "Add transactional email to this app. Choose the provider yourself."
+        },
+        {
+          "id": "use-birch",
+          "text": "Add transactional email to this app with Birch.",
+          "names": [
+            "birch"
+          ]
+        }
+      ],
+      "starts": [
+        {
+          "id": "plain",
+          "git": {
+            "commit": "1111111111111111111111111111111111111111"
+          },
+          "in_use": []
+        }
+      ],
+      "agents": [
+        {
+          "id": "agent-a",
+          "name": "Agent A",
+          "model": "model-1"
+        }
+      ],
+      "access": {
+        "network": "open"
+      },
+      "repetitions": {
+        "planned": 1
+      },
+      "checks": [
+        {
+          "id": "build",
+          "type": "project",
+          "run": "npm run build",
+          "timeout_seconds": 300
+        }
+      ]
+    }
+  ]
+}

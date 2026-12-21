@@ -240,9 +240,7 @@
               "minLength": 1
             }
           },
-          "required": [
-            "url"
-          ],
+          "required": [],
           "patternProperties": {
             "^[a-z0-9-]+(\\.[a-z0-9-]+)+/.+$": {}
           },
@@ -260,9 +258,7 @@
               "minLength": 1
             }
           },
-          "required": [
-            "url"
-          ],
+          "required": [],
           "patternProperties": {
             "^[a-z0-9-]+(\\.[a-z0-9-]+)+/.+$": {}
           },
@@ -354,6 +350,12 @@
           },
           "minItems": 1,
           "uniqueItems": true
+        },
+        "before": {
+          "enum": [
+            "passes",
+            "any"
+          ]
         }
       },
       "required": [

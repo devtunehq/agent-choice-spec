@@ -4,13 +4,13 @@ This profile covers agents that change a software project. Everything specific t
 
 ## Starting state
 
-A git repository at a full commit, an archive with a digest, or an empty project. A starter known only by one vendor’s name is not portable.
+A git repository at a full commit, an archive with a digest, or an empty project. A starter known only by one vendor’s name is not a source.
 
 ## Checks
 
 A check is a command run from the project root through `sh -c`. Exit code 0 passes. It has a time limit. `files` lists the files it depends on.
 
-- Run each project check on the untouched project first. If it fails there, the check is `unknown` with the reason `baseline_failed`.
+- Run each project check on the untouched project first. If it fails there, the check is `unknown` with the reason `baseline_failed`, unless the test sets its `before` to `any`.
 - If the agent created, changed or deleted a listed file, the check is `unknown` with the reason `check_edited`.
 - If a declared credential is missing, or the service refused it, the check is `unknown` with the reason `prerequisite_missing`.
 

@@ -44,7 +44,7 @@ function checkTest(test, add) {
   for (const key of refs) if (!keys.has(key)) add('missing_reference', `product ${key}`);
   for (const s of test.starts) {
     const sources = [s.empty === true, /^([0-9a-f]{40}|[0-9a-f]{64})$/.test(s.git?.commit ?? ''), /^[0-9a-f]{64}$/.test(s.archive?.sha256 ?? '')];
-    if (sources.filter(Boolean).length !== 1 || [s.empty, s.git, s.archive].filter(Boolean).length !== 1) add('start_not_fetchable', `start ${s.id}`);
+    if (sources.filter(Boolean).length !== 1 || [s.empty, s.git, s.archive].filter(Boolean).length !== 1) add('start_not_pinned', `start ${s.id}`);
   }
 }
 

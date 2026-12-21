@@ -26,13 +26,15 @@ A **scenario** is one request, one start, one agent and one value for each facto
 
 ### Starting states
 
-A source is `git` with a `url` and a full `commit`, `archive` with a `url` and a `sha256`, or `empty` set to `true`. A start with none of these is not portable, and the test is invalid.
+A source is `git` with a full `commit`, `archive` with a `sha256`, or `empty` set to `true`. Exactly one must be present, because the commit or digest is what makes two starts the same.
+
+`git` and `archive` should have a `url` anyone can fetch. A private project leaves it out. The test is still valid and its reports can be read, scored and pooled. It is **portable** only when every start is empty or has a `url`, and a tool must say so when a test is not.
 
 `in_use` must list every product in the test that is active at the start. A product in the test that is missing from the list was not active.
 
 ### Checks
 
-A `project` check runs a command on what the agent left. An `operation` check watches the application perform a named operation with a product. Each has an `id`, a `type`, and a `timeout_seconds`. An operation check has an `operation`, a plain statement of what success proves. `products` limits a check to the products listed. Without it the check covers every product.
+A `project` check runs a command on what the agent left. An `operation` check watches the application perform a named operation with a product. Each has an `id`, a `type`, and a `timeout_seconds`. `before` says what the check does on the untouched project: `passes`, or `any` when it may fail there, as a test for the requested feature does. Without it the check must pass there first. An operation check has an `operation`, a plain statement of what success proves. `products` limits a check to the products listed. Without it the check covers every product.
 
 ### The digest of a test
 
@@ -113,7 +115,7 @@ A document is invalid when it breaks a schema or any rule below. A validator mus
 | --- | --- |
 | `schema` | does not match the schema |
 | `unsupported_version` | has a format or version the tool does not support |
-| `start_not_fetchable` | has a start with no source, or a source with no revision or digest |
+| `start_not_pinned` | has a start without exactly one source, or a source without a full commit or digest |
 | `duplicate_id` | repeats an id or key that must be unique |
 | `counted_attempts` | has a completed repetition without exactly one counted attempt, or any repetition with more than one |
 | `missing_reference` | refers to something it does not contain |
