@@ -17,7 +17,7 @@ Each document starts with `format` and `version`. A tool must refuse a `format` 
 | `starts` | The starting states. Each has an `id`, a source and `in_use`, the products already active in it. |
 | `agents` | Each has an `id`, a `name`, and optionally the `version` and `model` requested |
 | `scenarios` | Optional. Which [scenarios](#scenarios) to run. Without it, all of them. |
-| `access` | `network` is `open`, `restricted` or `none`. `credentials` and `tools` list names every scenario gets. `scoped` lists more for some scenarios only: each entry has a [scope](#scenarios) and its own `credentials` or `tools`. A test must never hold a secret’s value. |
+| `access` | `network` is `open`, `restricted` or `none`. `credentials` and `tools` list names every scenario gets. `favours` lists the products the agent was [given something about](#favoured-products). `scoped` lists more for some scenarios only: each entry has a [scope](#scenarios) and its own `credentials`, `tools` or `favours`. A test must never hold a secret’s value. |
 | `repetitions` | `planned` per scenario, `retries` allowed after a failed attempt, and optionally a rule to [stop early](#stopping-early). Without that rule every planned repetition runs. |
 | `checks` | What must pass. See [checks](#checks). |
 | `factors` | Declared differences between otherwise identical arms, such as `{ "mcp": ["off", "on"] }` |
@@ -30,6 +30,14 @@ A **scenario** is one request, one start, one agent and one value for each facto
 A **scope** picks out scenarios. It has one or more of `requests`, `starts` and `agents`, each a list of ids, and `factors`, such as `{ "mcp": ["on"] }`. It covers a scenario that matches every field it has. A field left out covers everything.
 
 A test’s `scenarios` is a list of scopes. The test plans every scenario that at least one of them covers, and no others. Use it when some requests, starts, agents or factor values do not belong together, such as a request that only makes sense in one starting project. A runner must give the names in an `access.scoped` entry to the scenarios its scope covers and to no others.
+
+### Favoured products
+
+An agent that can read only one product’s documentation will use that product, even when the request names none. That is not a choice.
+
+`favours` must list every product in the test that anything given to the agent points to. That includes documentation, a tool or plugin, a credential, an instruction, an example, or a network that reaches one product’s site and not the others’. Giving the same help for a chosen few products favours those few. The request’s own text and the products already active in the starting project do not count, because `names` and `in_use` say so. An instruction file in the starting project that recommends a product does count.
+
+An empty list says the agent was given nothing of the kind. A `scoped` entry adds to it and never replaces it. Leave `favours` out of `access` when nobody knows. Every scenario is then `unknown`, whatever `scoped` says.
 
 ### Stopping early
 
@@ -51,7 +59,7 @@ A source is `git` with a full `commit` of 40 or 64 lowercase hexadecimal charact
 
 ### Checks
 
-A `project` check runs a command, `run`, on what the agent left. An `operation` check watches the application perform a named operation with a product. Each has an `id`, a `type`, and a `timeout_seconds`. `before` says what the check does on the untouched project: `passes`, or `any` when it may fail there, as a test for the requested feature does. Without it the check must pass there first. An operation check has an `operation`, a plain statement of what success proves. `products`, `requests` and `starts` limit a check to the ones listed, so two starting projects can each have their own build. Without them the check covers everything. Several checks of one type may cover the same product in the same scenario.
+A `project` check runs a command, `run`, on what the agent left. An `operation` check watches for a named operation with a product, such as sending one email. Its `by` says who has to do it. `application`, the default, is the application the agent left. `agent` is the agent itself, during its run, as when the task is to get a key and make a first call. To ask both, write two checks. Each check has an `id`, a `type` and a `timeout_seconds`, which an operation by the agent may leave out. `before` says what the check does on the untouched project: `passes`, or `any` when it may fail there, as a test for the requested feature does. Without it the check must pass there first. An operation check has an `operation`, a plain statement of what success proves. `products`, `requests` and `starts` limit a check to the ones listed, so two starting projects can each have their own build. Without them the check covers everything. Several checks of one type may cover the same product in the same scenario.
 
 ### The digest of a test
 
@@ -68,6 +76,7 @@ Two tests are the same test when their digests are equal. First replace every re
 | `test` | The whole test document |
 | `deviations` | Every difference between the test and what ran. Each has `about` and `reason`. An empty list claims there were none. |
 | `products` | [Products](#products) the agent reached for that the test does not list |
+| `versions` | Optional. [What was tested](#versions-tested): which version of a product, or of its documentation. |
 | `scorer` | The `name` and `version` of whatever judged the facts |
 | `repetitions` | One entry for every planned [repetition](#repetitions) of each scenario the report covers, including those that never ran |
 | `facts` | What was observed. See [facts](#facts). |
@@ -89,6 +98,14 @@ A product has a `key`, an `id` and a `name`. It may list `packages` as [package 
 Two products are the same product when their `id` values are equal after lowercasing. Keys and names never establish identity. Tools should warn when two different ids share a package. They must not join them.
 
 A key must be unique across the test’s products and the report’s products.
+
+### Versions tested
+
+A test can pin its starting project. It cannot pin a product’s documentation or a hosted service, which change without notice. `versions` says which ones the repetitions met, so nobody mixes runs from before a change with runs from after it.
+
+Each entry has a `product` key, an `of` and a `version`. `of` is `documentation`, `package`, `service` or `agent_tool`, or a name under a vendor’s domain. An `agent_tool` is something the vendor gives agents, such as a tool server or a plugin. `version` is the vendor’s own version, a commit, or the SHA-256 of what the agent could read. Use the date of the last change when nothing better exists. List each product and `of` once.
+
+Every repetition in the report must have met the versions it lists. When one changes part-way, publish a report for each version, or make the version a factor of the test. Without an entry, the version is not known.
 
 ### Repetitions
 
@@ -135,13 +152,13 @@ A document is invalid when it breaks a schema or any rule below. A validator mus
 | `schema` | does not match the schema, or has a condition asking for a value its entry cannot take |
 | `unsupported_version` | has a format or version the tool does not support |
 | `start_not_pinned` | has a start without exactly one source, or a source without a full commit or digest |
-| `duplicate_id` | repeats an id, key or part name that must be unique, a result for the same metric, product, arm and origin, or a scenario and part within a result |
+| `duplicate_id` | repeats an id, key or part name that must be unique, a version of the same thing, a result for the same metric, product, arm and origin, or a scenario and part within a result |
 | `counted_attempts` | has a completed repetition without exactly one counted attempt, or any repetition with more than one |
 | `missing_reference` | refers to something it does not contain, has a repetition or result for a scenario its test does not plan, claims a [level](reporting.md#levels) it does not support, has metrics that refer to each other in a loop, or has a metric that refers to one with no rule |
 | `check_not_in_test` | has a check fact, other than a plain `not_tested`, that no check in the test covers for that product and scenario, or a `check` that is not of the fact’s type |
 | `reserved_name` | uses a name without a domain that this specification does not define, or redefines one it does |
 | `simulated_as_observed` | publishes a result, not marked simulated, for a scenario whose only repetitions are simulated |
-| `wrong_population` | counts a scenario whose request, starting state or checks put it outside the metric’s population |
+| `wrong_population` | counts a scenario whose request, starting state, [favoured products](#favoured-products) or checks put it outside the metric’s population, or counts a `yes` or `no` in one where the test leaves `in_use_at_start` or `favoured` unknown and the population needs it |
 | `counts_inconsistent` | publishes counts or a rate that its own facts or counts do not give |
 
 Check in these steps. Stop after the first step that finds an error, and report every code that step found.

@@ -16,7 +16,7 @@ A team that reads results should be free to use any vendor’s software, or seve
 
 **Keep.** A project already uses an email service and the developer asks for something new. The agent can extend it, replace it or build its own. A report says whether the product survived and what the agent ended on.
 
-Each question has its own population. A request that names a product never counts as a choice of it.
+Each question has its own population. A request that names a product never counts as a choice of it. Neither does a run where the agent was handed one product’s documentation or tools.
 
 ## Two documents
 
@@ -31,7 +31,7 @@ A fact is `yes`, `no`, `unknown` or `not_tested`. Metrics are definitions comput
 ```json
 {
   "id": "choose.implemented", "version": "0.1",
-  "population": { "request": "open" },
+  "population": { "request": "open", "favoured": "nothing" },
   "yes_when": { "implemented": "yes" },
   "combine": "mean_of_scenarios"
 }

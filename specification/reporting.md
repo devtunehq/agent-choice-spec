@@ -35,10 +35,13 @@ A reader may combine reports into one result when all of these hold. Each failur
 | The reports have the same scorer name and version | `scorer` |
 | The metric, and every metric it refers to, has the same definition in each report | `metric` |
 | Each report’s facts are present | `level` |
+| The reports list the same [versions tested](record.md#versions-tested), in any order | `versions` |
 
-Products are joined by `id`. A repetition whose id appears in several reports is counted once, using the first report given. Then calculate the result from all repetitions together, as if they were in one report. The pooled result must name each source with its own measured and eligible counts, before repeats are removed.
+Products are joined by `id`. A repetition whose id appears in several reports is counted once, using the first report given. Then calculate the result from all repetitions together, as if they were in one report. The pooled result must name each source with its own measured and eligible counts, before repeats are removed, and the first and last dates its repetitions ran. When no report lists versions, say so: a product may have changed between those dates.
 
 When any condition fails, show the reports side by side and list the names that failed. Do not name a winner or a trend across them.
+
+`versions` failing alone is different. The same test ran before and after a change, which is how a fix is measured. A reader may compare the two rates when it names what changed and shows both counts.
 
 Reports of different tests can still inform a reader. Compare matched tasks, starts, products, checks, access and dates, and list what differs.
 

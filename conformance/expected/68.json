@@ -1,0 +1,39 @@
+{
+  "id": "68",
+  "pooled": true,
+  "sources": [
+    {
+      "report": "lab.example/r",
+      "measured": 2,
+      "eligible": 2,
+      "from": "2026-12-01",
+      "to": "2026-12-03"
+    },
+    {
+      "report": "other.example/r",
+      "measured": 1,
+      "eligible": 1,
+      "from": "2026-12-09",
+      "to": "2026-12-09"
+    }
+  ],
+  "results": [
+    {
+      "metric": "choose.implemented",
+      "product": "cedar",
+      "scenarios": [
+        {
+          "request": "open",
+          "start": "plain",
+          "agent": "agent-a",
+          "yes": 2,
+          "no": 1,
+          "unknown": 0,
+          "ineligible": 0,
+          "not_started": 1
+        }
+      ],
+      "rate": 0.6667
+    }
+  ]
+}

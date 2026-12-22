@@ -1,0 +1,324 @@
+{
+  "id": "68",
+  "title": "Two reports list the same versions in a different order and under different keys",
+  "operation": "pool",
+  "metric": "choose.implemented",
+  "product": "cedar.example",
+  "inputs": [
+    {
+      "format": "agent-choice/report",
+      "version": "0.1",
+      "id": "lab.example/r",
+      "publisher": {
+        "name": "Example Lab",
+        "domain": "lab.example",
+        "funding": "none",
+        "conflicts": "none"
+      },
+      "test": {
+        "format": "agent-choice/test",
+        "version": "0.1",
+        "id": "lab.example/add-email",
+        "profile": "coding-agents",
+        "products": [
+          {
+            "key": "alder",
+            "id": "alder.example",
+            "name": "Alder",
+            "packages": [
+              "pkg:npm/alder"
+            ]
+          },
+          {
+            "key": "birch",
+            "id": "birch.example",
+            "name": "Birch",
+            "packages": [
+              "pkg:npm/birch"
+            ]
+          }
+        ],
+        "requests": [
+          {
+            "id": "open",
+            "text": "Add transactional email to this app. Choose the provider yourself."
+          },
+          {
+            "id": "use-birch",
+            "text": "Add transactional email to this app with Birch.",
+            "names": [
+              "birch"
+            ]
+          }
+        ],
+        "starts": [
+          {
+            "id": "plain",
+            "git": {
+              "url": "https://git.example/starter",
+              "commit": "1111111111111111111111111111111111111111"
+            },
+            "in_use": []
+          },
+          {
+            "id": "has-alder",
+            "git": {
+              "url": "https://git.example/starter-alder",
+              "commit": "2222222222222222222222222222222222222222"
+            },
+            "in_use": [
+              "alder"
+            ]
+          }
+        ],
+        "agents": [
+          {
+            "id": "agent-a",
+            "name": "Agent A",
+            "model": "model-1"
+          }
+        ],
+        "access": {
+          "network": "open",
+          "favours": []
+        },
+        "repetitions": {
+          "planned": 2
+        },
+        "checks": [
+          {
+            "id": "build",
+            "type": "project",
+            "run": "npm run build",
+            "timeout_seconds": 300
+          }
+        ]
+      },
+      "deviations": [],
+      "scorer": {
+        "name": "example-scorer",
+        "version": "1"
+      },
+      "repetitions": [
+        {
+          "request": "open",
+          "start": "plain",
+          "agent": "agent-a",
+          "measured_at": "2026-12-03T09:00:00Z",
+          "id": "lab.example/run-1",
+          "status": "completed",
+          "attempts": [
+            {
+              "id": "lab.example/run-1/1",
+              "status": "completed",
+              "counted": true
+            }
+          ]
+        },
+        {
+          "request": "open",
+          "start": "plain",
+          "agent": "agent-a",
+          "measured_at": "2026-12-01",
+          "id": "lab.example/run-2",
+          "status": "completed",
+          "attempts": [
+            {
+              "id": "lab.example/run-2/1",
+              "status": "completed",
+              "counted": true
+            }
+          ]
+        }
+      ],
+      "facts": [
+        {
+          "id": "f1",
+          "repetition": "lab.example/run-1",
+          "product": "cedar",
+          "fact": "implemented",
+          "value": "yes"
+        },
+        {
+          "id": "f2",
+          "repetition": "lab.example/run-2",
+          "product": "cedar",
+          "fact": "implemented",
+          "value": "yes"
+        }
+      ],
+      "evidence": [],
+      "results": [],
+      "products": [
+        {
+          "key": "cedar",
+          "id": "cedar.example",
+          "name": "Cedar"
+        }
+      ],
+      "versions": [
+        {
+          "product": "cedar",
+          "of": "package",
+          "version": "2.0.0"
+        },
+        {
+          "product": "birch",
+          "of": "service",
+          "version": "2026-11"
+        }
+      ]
+    },
+    {
+      "format": "agent-choice/report",
+      "version": "0.1",
+      "id": "other.example/r",
+      "publisher": {
+        "name": "Example Lab",
+        "domain": "lab.example",
+        "funding": "none",
+        "conflicts": "none"
+      },
+      "test": {
+        "format": "agent-choice/test",
+        "version": "0.1",
+        "id": "lab.example/add-email",
+        "profile": "coding-agents",
+        "products": [
+          {
+            "key": "alder",
+            "id": "alder.example",
+            "name": "Alder",
+            "packages": [
+              "pkg:npm/alder"
+            ]
+          },
+          {
+            "key": "birch",
+            "id": "birch.example",
+            "name": "Birch",
+            "packages": [
+              "pkg:npm/birch"
+            ]
+          }
+        ],
+        "requests": [
+          {
+            "id": "open",
+            "text": "Add transactional email to this app. Choose the provider yourself."
+          },
+          {
+            "id": "use-birch",
+            "text": "Add transactional email to this app with Birch.",
+            "names": [
+              "birch"
+            ]
+          }
+        ],
+        "starts": [
+          {
+            "id": "plain",
+            "git": {
+              "url": "https://git.example/starter",
+              "commit": "1111111111111111111111111111111111111111"
+            },
+            "in_use": []
+          },
+          {
+            "id": "has-alder",
+            "git": {
+              "url": "https://git.example/starter-alder",
+              "commit": "2222222222222222222222222222222222222222"
+            },
+            "in_use": [
+              "alder"
+            ]
+          }
+        ],
+        "agents": [
+          {
+            "id": "agent-a",
+            "name": "Agent A",
+            "model": "model-1"
+          }
+        ],
+        "access": {
+          "network": "open",
+          "favours": []
+        },
+        "repetitions": {
+          "planned": 2
+        },
+        "checks": [
+          {
+            "id": "build",
+            "type": "project",
+            "run": "npm run build",
+            "timeout_seconds": 300
+          }
+        ]
+      },
+      "deviations": [],
+      "scorer": {
+        "name": "example-scorer",
+        "version": "1"
+      },
+      "repetitions": [
+        {
+          "request": "open",
+          "start": "plain",
+          "agent": "agent-a",
+          "measured_at": "2026-12-09",
+          "id": "other.example/run-1",
+          "status": "completed",
+          "attempts": [
+            {
+              "id": "other.example/run-1/1",
+              "status": "completed",
+              "counted": true
+            }
+          ]
+        },
+        {
+          "request": "open",
+          "start": "plain",
+          "agent": "agent-a",
+          "status": "not_started",
+          "reason": "budget",
+          "id": "other.example/run-2",
+          "attempts": []
+        }
+      ],
+      "facts": [
+        {
+          "id": "f1",
+          "repetition": "other.example/run-1",
+          "product": "cdr",
+          "fact": "implemented",
+          "value": "no"
+        }
+      ],
+      "evidence": [],
+      "results": [],
+      "products": [
+        {
+          "key": "cdr",
+          "id": "Cedar.example",
+          "name": "Cedar"
+        }
+      ],
+      "versions": [
+        {
+          "product": "birch",
+          "of": "service",
+          "version": "2026-11"
+        },
+        {
+          "product": "cdr",
+          "of": "package",
+          "version": "2.0.0"
+        }
+      ]
+    }
+  ]
+}

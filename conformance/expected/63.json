@@ -1,0 +1,60 @@
+{
+  "id": "63",
+  "verdicts": [
+    {
+      "repetition": "lab.example/run-1",
+      "product": "alder",
+      "metric": "choose.implemented",
+      "verdict": "unknown",
+      "because": [
+        "favoured"
+      ]
+    },
+    {
+      "repetition": "lab.example/run-1",
+      "product": "alder",
+      "metric": "choose.with_help",
+      "verdict": "yes"
+    },
+    {
+      "repetition": "lab.example/run-1",
+      "product": "alder",
+      "metric": "keep.in_place",
+      "verdict": "unknown",
+      "because": [
+        "favoured"
+      ]
+    },
+    {
+      "repetition": "lab.example/run-2",
+      "product": "birch",
+      "metric": "choose.implemented",
+      "verdict": "ineligible"
+    },
+    {
+      "repetition": "lab.example/run-2",
+      "product": "birch",
+      "metric": "integrate.implemented",
+      "verdict": "yes"
+    }
+  ],
+  "results": [
+    {
+      "metric": "choose.implemented",
+      "product": "alder",
+      "scenarios": [
+        {
+          "request": "open",
+          "start": "has-alder",
+          "agent": "agent-a",
+          "yes": 0,
+          "no": 0,
+          "unknown": 1,
+          "ineligible": 0,
+          "not_started": 0
+        }
+      ],
+      "rate": null
+    }
+  ]
+}

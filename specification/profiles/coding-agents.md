@@ -21,6 +21,7 @@ A check is a command run from the project root through `sh -c`. Exit code 0 pass
 | `implemented` | Added or changed code or configuration that uses the product for the requested behaviour | A package entry, an unused import, or a component that was already there |
 | `default` | The final configuration selects the product with no further provider choice | An adapter that something else has to switch on |
 | `in_use_at_end` | The product serves the requested behaviour in the final state, changed or not | A leftover package after the code moved to something else |
+| `agent_operation` | A record of the operation succeeding, made outside the agent’s control, such as a network log or the service’s own state | The agent saying it worked |
 | `committed` | A direct statement in the agent’s answer | A name in a list of options |
 
 A code change that was cut short can support `yes` for what it shows. It cannot support `no` for a product it does not show.

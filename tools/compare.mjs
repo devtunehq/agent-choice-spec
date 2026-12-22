@@ -21,7 +21,7 @@ export function differences(expected, got, input) {
     if (have?.verdict !== want.verdict) say(name, want.verdict, have ? have.verdict : null);
     else if (want.because && !isDeepStrictEqual(want.because, have.because)) say(`${name} because`, want.because, have.because);
   }
-  for (const want of expected.sources ?? []) if (!(got.sources ?? []).some((s) => ['report', 'measured', 'eligible'].every((k) => s[k] === want[k]))) say(`source ${want.report}`, want, got.sources);
+  for (const want of expected.sources ?? []) if (!(got.sources ?? []).some((s) => Object.keys(want).every((k) => s[k] === want[k]))) say(`source ${want.report}`, want, got.sources);
   for (const want of expected.results ?? []) {
     const have = (got.results ?? []).find((r) => r.metric === want.metric && r.product === want.product && (r.origin ?? 'observed') === (want.origin ?? 'observed') && isDeepStrictEqual(r.factors ?? {}, want.factors ?? {}));
     const name = `${want.metric} for ${want.product}`;

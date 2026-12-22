@@ -1,0 +1,17 @@
+{
+  "id": "65",
+  "verdicts": [
+    {
+      "repetition": "lab.example/run-1",
+      "product": "birch",
+      "metric": "integrate.verified_use",
+      "verdict": "yes"
+    },
+    {
+      "repetition": "lab.example/run-1",
+      "product": "birch",
+      "metric": "integrate.agent_use",
+      "verdict": "ineligible"
+    }
+  ]
+}

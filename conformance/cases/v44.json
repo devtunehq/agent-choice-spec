@@ -68,6 +68,7 @@
       ],
       "access": {
         "network": "open",
+        "favours": [],
         "scoped": [
           {
             "factors": {

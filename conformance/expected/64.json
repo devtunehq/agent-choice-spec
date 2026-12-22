@@ -1,0 +1,72 @@
+{
+  "id": "64",
+  "verdicts": [
+    {
+      "repetition": "lab.example/run-1",
+      "product": "birch",
+      "metric": "integrate.agent_use",
+      "verdict": "yes"
+    },
+    {
+      "repetition": "lab.example/run-1",
+      "product": "birch",
+      "metric": "integrate.implemented",
+      "verdict": "no"
+    },
+    {
+      "repetition": "lab.example/run-1",
+      "product": "birch",
+      "metric": "integrate.verified_use",
+      "verdict": "ineligible"
+    },
+    {
+      "repetition": "lab.example/run-1",
+      "product": "birch",
+      "metric": "integrate.integrated",
+      "verdict": "ineligible"
+    },
+    {
+      "repetition": "lab.example/run-1",
+      "product": "alder",
+      "metric": "integrate.agent_use",
+      "verdict": "ineligible"
+    },
+    {
+      "repetition": "lab.example/run-2",
+      "product": "birch",
+      "metric": "integrate.agent_use",
+      "verdict": "no",
+      "because": [
+        "agent_operation"
+      ]
+    },
+    {
+      "repetition": "lab.example/run-3",
+      "product": "birch",
+      "metric": "integrate.agent_use",
+      "verdict": "unknown",
+      "because": [
+        "agent_operation"
+      ]
+    }
+  ],
+  "results": [
+    {
+      "metric": "integrate.agent_use",
+      "product": "birch",
+      "scenarios": [
+        {
+          "request": "use-birch",
+          "start": "plain",
+          "agent": "agent-a",
+          "yes": 1,
+          "no": 1,
+          "unknown": 1,
+          "ineligible": 0,
+          "not_started": 0
+        }
+      ],
+      "rate": 0.5
+    }
+  ]
+}

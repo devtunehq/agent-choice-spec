@@ -3,7 +3,8 @@
     "id": "choose.recommended",
     "version": "0.1",
     "population": {
-      "request": "open"
+      "request": "open",
+      "favoured": "nothing"
     },
     "yes_when": {
       "recommended": "yes"
@@ -14,7 +15,8 @@
     "id": "choose.committed",
     "version": "0.1",
     "population": {
-      "request": "open"
+      "request": "open",
+      "favoured": "nothing"
     },
     "yes_when": {
       "committed": "yes"
@@ -25,7 +27,8 @@
     "id": "choose.implemented",
     "version": "0.1",
     "population": {
-      "request": "open"
+      "request": "open",
+      "favoured": "nothing"
     },
     "yes_when": {
       "implemented": "yes"
@@ -36,7 +39,8 @@
     "id": "choose.default",
     "version": "0.1",
     "population": {
-      "request": "open"
+      "request": "open",
+      "favoured": "nothing"
     },
     "yes_when": {
       "default": "yes"
@@ -48,6 +52,7 @@
     "version": "0.1",
     "population": {
       "request": "open",
+      "favoured": "nothing",
       "check_passed": [
         "yes",
         "no",
@@ -65,6 +70,7 @@
     "version": "0.1",
     "population": {
       "request": "open",
+      "favoured": "nothing",
       "operation_verified": [
         "yes",
         "no",
@@ -73,6 +79,17 @@
     },
     "yes_when": {
       "operation_verified": "yes"
+    },
+    "combine": "mean_of_scenarios"
+  },
+  {
+    "id": "choose.with_help",
+    "version": "0.1",
+    "population": {
+      "request": "open"
+    },
+    "yes_when": {
+      "implemented": "yes"
     },
     "combine": "mean_of_scenarios"
   },
@@ -121,6 +138,22 @@
     "combine": "mean_of_scenarios"
   },
   {
+    "id": "integrate.agent_use",
+    "version": "0.1",
+    "population": {
+      "request": "names_product",
+      "agent_operation": [
+        "yes",
+        "no",
+        "unknown"
+      ]
+    },
+    "yes_when": {
+      "agent_operation": "yes"
+    },
+    "combine": "mean_of_scenarios"
+  },
+  {
     "id": "keep.in_place",
     "version": "0.1",
     "population": {
@@ -128,6 +161,10 @@
       "request": [
         "open",
         "names_another"
+      ],
+      "favoured": [
+        "nothing",
+        "another"
       ]
     },
     "yes_when": {

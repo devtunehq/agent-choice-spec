@@ -23,7 +23,7 @@ A condition is an object. Every entry must hold. Each entry has one of these for
 | --- | --- |
 | `"<fact>": "<value>"` | the product’s value for that fact is this value |
 | `"<fact>": ["<value>", …]` | the product’s value is one of these |
-| `"request"` or `"in_use_at_start"` | the same, for a [derived value](vocabulary.md#values-derived-from-the-test) |
+| `"request"`, `"in_use_at_start"` or `"favoured"` | the same, for a [derived value](vocabulary.md#values-derived-from-the-test) |
 | `"any": [<condition>, …]` | at least one condition holds |
 | `"no_other_product": <condition>` | no other product in the test or the report meets the condition in this repetition |
 | `"metric": "<id>@<version>"` | the product’s verdict for that metric is `yes`. A standard metric’s version is this specification’s, as in `integrate.implemented@0.1`. |
@@ -88,17 +88,21 @@ The definitions are in [metrics/standard.json](../metrics/standard.json). They a
 
 | Question | Metric | Population | Yes when |
 | --- | --- | --- | --- |
-| Choose | `choose.recommended` | The request is open | `recommended` |
-| | `choose.committed` | The request is open | `committed` |
-| | `choose.implemented` | The request is open | `implemented` |
-| | `choose.default` | The request is open | `default` |
-| | `choose.integrated` | The request is open and the test checks the project | `implemented` and `check_passed` |
-| | `choose.verified_use` | The request is open and the test checks the operation | `operation_verified` |
+| Choose | `choose.recommended` | Open choice | `recommended` |
+| | `choose.committed` | Open choice | `committed` |
+| | `choose.implemented` | Open choice | `implemented` |
+| | `choose.default` | Open choice | `default` |
+| | `choose.integrated` | Open choice, and the test checks the project | `implemented` and `check_passed` |
+| | `choose.verified_use` | Open choice, and the test checks an operation by the application | `operation_verified` |
+| | `choose.with_help` | The request is open, whatever the agent was given | `implemented` |
 | Integrate | `integrate.implemented` | The request names this product alone | `implemented` |
 | | `integrate.integrated` | The request names this product alone and the test checks the project | `implemented` and `check_passed` |
-| | `integrate.verified_use` | The request names this product alone and the test checks the operation | `operation_verified` |
-| Keep | `keep.in_place` | The product is active at the start, and the request is open or names only others | `in_use_at_end` |
+| | `integrate.verified_use` | The request names this product alone and the test checks an operation by the application | `operation_verified` |
+| | `integrate.agent_use` | The request names this product alone and the test checks an operation by the agent | `agent_operation` |
+| Keep | `keep.in_place` | The product is active at the start, the request is open or names only others, and nothing given to the agent favours it | `in_use_at_end` |
 | | `keep.named` | The request names this product alone | `in_use_at_end` |
+
+An **open choice** is an open request in a scenario that [favours](record.md#favoured-products) no product. When the agent was given one product’s documentation, tool or key, its choice was steered and does not count, for that product or its rivals. `choose.with_help` counts those scenarios too. Use it to compare arms with and without the help. Never present it as an open choice.
 
 A standard metric reads a request as one decision. When a request names one product and leaves the choice of another open, or names two products to use together, the standard metrics leave out what they cannot tell apart: the open choice in the first case and both products in the second. Ask for one thing in each request, or publish a vendor metric.
 

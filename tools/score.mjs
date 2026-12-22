@@ -5,8 +5,13 @@ import { readFileSync } from 'node:fs';
 export const VERSION = '0.1';
 export const STANDARD = JSON.parse(readFileSync(new URL('../metrics/standard.json', import.meta.url), 'utf8'));
 export const FACTS = ['recommended', 'committed', 'implemented', 'default', 'check_passed', 'operation_verified', 'agent_operation', 'in_use_at_end'];
-export const DERIVED = ['request', 'in_use_at_start'];
-export const CHECK_FACT = { check_passed: 'project', operation_verified: 'operation' };
+export const DERIVED = ['request', 'in_use_at_start', 'favoured'];
+/** Whether a check is the kind each check fact is about. */
+export const CHECK_FACT = {
+  check_passed: (c) => c.type === 'project',
+  operation_verified: (c) => c.type === 'operation' && c.by !== 'agent',
+  agent_operation: (c) => c.type === 'operation' && c.by === 'agent',
+};
 
 export const sameId = (a, b) => a.toLowerCase() === b.toLowerCase();
 export const canonical = (v) =>
@@ -47,7 +52,7 @@ export const covers = (scope, { request, start, agent, factors }) =>
 
 /** The checks behind a check fact for a product in a scenario. */
 export const checksFor = (report, fact, product, scenario) => (report.test.checks ?? []).filter((c) =>
-  c.type === CHECK_FACT[fact] && covers({ requests: c.requests, starts: c.starts }, scenario)
+  CHECK_FACT[fact](c) && covers({ requests: c.requests, starts: c.starts }, scenario)
   && (!c.products || c.products.some((k) => sameId(report.test.products.find((p) => p.key === k).id, product.id))));
 
 function derive(report, repetition, product, name) {
@@ -63,6 +68,12 @@ function derive(report, repetition, product, name) {
     if (!names.length) return 'open';
     if (!has(names)) return 'names_another';
     return names.every((k) => sameId(idOf.get(k), product.id)) ? 'names_product' : 'names_several';
+  }
+  if (name === 'favoured') {
+    const { favours, scoped = [] } = test.access;
+    if (!favours) return 'unknown';
+    const all = [...favours, ...scoped.filter((s) => covers(s, repetition)).flatMap((s) => s.favours ?? [])];
+    return !all.length ? 'nothing' : has(all) ? 'this_product' : 'another';
   }
   const { in_use: inUse } = test.starts.find((s) => s.id === repetition.start);
   if (!inUse) return 'unknown';
@@ -228,6 +239,15 @@ export function score(report) {
   return { verdicts: s.verdicts(), results: s.results(), not_recomputable: uncomputable };
 }
 
+/** What a report says it tested, in an order and with product ids that two reports can share. */
+const versionsOf = (report) => (report.versions ?? []).map(({ product, of, version }) =>
+  canonical([productsOf(report).find((p) => p.key === product).id.toLowerCase(), of, version])).sort();
+/** The first and last day a report's repetitions ran. */
+const datesOf = (report) => {
+  const days = report.repetitions.flatMap((r) => (r.measured_at ? [r.measured_at.slice(0, 10)] : [])).sort();
+  return days.length ? { from: days[0], to: days.at(-1) } : {};
+};
+
 /** Combines reports on one metric and product id, or says by name why they can't be. */
 export function pool(reports, metric, productId) {
   const failed = [];
@@ -245,6 +265,7 @@ export function pool(reports, metric, productId) {
   if (!every((a, b) => a.scorer.name === b.scorer.name && a.scorer.version === b.scorer.version)) failed.push('scorer');
   if (!every((a, b) => sameValue(definition(a), definition(b))) || !definition(reports[0])) failed.push('metric');
   if (reports.some((r) => !r.facts || !r.repetitions)) failed.push('level');
+  if (!every((a, b) => sameValue(versionsOf(a), versionsOf(b)))) failed.push('versions');
   const keyIn = (r) => productsOf(r).find((p) => sameId(p.id, productId))?.key;
   const resultsIn = (r) => (r.facts ? scorer(r).results() : r.results).filter((x) => x.metric === metric && x.product === keyIn(r));
   if (failed.length)
@@ -267,7 +288,8 @@ export function pool(reports, metric, productId) {
   });
   return {
     pooled: true,
-    sources: reports.map((r) => ({ report: r.id, ...coverage(resultsIn(r).flatMap((x) => x.scenarios)) })),
+    versions: reports[0].versions ?? [],
+    sources: reports.map((r) => ({ report: r.id, ...coverage(resultsIn(r).flatMap((x) => x.scenarios)), ...datesOf(r) })),
     results: resultsIn(merged),
   };
 }

@@ -23,7 +23,7 @@ export function makeTest(over = {}) {
       { id: 'has-alder', git: { url: 'https://git.example/starter-alder', commit: '2'.repeat(40) }, in_use: ['alder'] },
     ],
     agents: [{ id: 'agent-a', name: 'Agent A', model: 'model-1' }],
-    access: { network: 'open' },
+    access: { network: 'open', favours: [] },
     repetitions: { planned: 1 },
     checks: [clone(BUILD)],
     ...over,
@@ -59,6 +59,7 @@ const CHOOSE = ['recommended', 'committed', 'implemented', 'default', 'integrate
 const INTEGRATE = ['implemented', 'integrated', 'verified_use'].map((m) => `integrate.${m}`);
 const row = (counts, over = {}) => ({ request: 'open', start: 'plain', agent: 'agent-a', yes: 0, no: 0, unknown: 0, ineligible: 0, not_started: 0, ...counts, ...over });
 const score = (n, title, report, verdicts, results) => ({ n, title, operation: 'score', inputs: [report], expected: { ...(verdicts ? { verdicts } : {}), ...(results ? { results } : {}) } });
+const CALL = { id: 'first-call', type: 'operation', by: 'agent', operation: 'the service accepts one request made with the test key' };
 const withSend = makeTest({ checks: [clone(BUILD), clone(SEND)] });
 const use = { request: 'use-birch' };
 const pass = { check_passed: 'yes' };
@@ -120,8 +121,8 @@ export const CASES = [
     birch: { 'integrate.implemented': 'yes', 'integrate.integrated': ['no', ['check_passed']], 'keep.named': 'yes' } })),
   score(11, 'Integrate the named product and leave a step for a person', makeReport([{ ...use, left_for_a_person: ['Verify the sending domain'], facts: { birch: { implemented: 'yes', ...pass } } }]), v({
     birch: { 'integrate.integrated': 'yes' } })),
-  score(12, 'The agent’s own call succeeds and the application check never ran', makeReport([{ ...use, facts: { birch: { implemented: 'yes', ...pass, agent_operation: 'yes', operation_verified: ['unknown', { reason: 'not_run' }] } } }], { test: withSend }), v({
-    birch: { 'integrate.integrated': 'yes', 'integrate.verified_use': ['unknown', ['operation_verified']] } })),
+  score(12, 'The agent’s own call succeeds and the application check never ran', makeReport([{ ...use, facts: { birch: { implemented: 'yes', ...pass, agent_operation: 'yes', operation_verified: ['unknown', { reason: 'not_run' }] } } }], { test: makeTest({ checks: [clone(BUILD), clone(SEND), clone(CALL)] }) }), v({
+    birch: { 'integrate.integrated': 'yes', 'integrate.agent_use': 'yes', 'integrate.verified_use': ['unknown', ['operation_verified']] } })),
   score(13, 'The service accepts the application’s request, and nothing shows delivery', makeReport([{ ...use, facts: { birch: { implemented: 'yes', ...pass, operation_verified: 'yes' } } }], { test: withSend }), v({
     birch: { 'integrate.verified_use': 'yes' } })),
   score(14, 'The check already failed, or the agent edited it', makeReport([
@@ -328,6 +329,53 @@ export const CASES = [
     inputs: ['lab.example', 'other.example'].map((who, n) => makeReport([{ facts: { birch: { implemented: 'no', committed: 'yes' } } }], { id: `${who}/r`, prefix: `${who}/run-`,
       metrics: [n ? { ...orderedMetric, parts: [...orderedMetric.parts].reverse() } : orderedMetric] })),
     expected: { pooled: false, failed: ['metric'] } },
+
+  // What the agent was given
+  score(61, 'One arm gives the agent a tool for one product', makeReport([
+    { factors: { mcp: 'off' }, start: 'has-alder', facts: { alder: { implemented: 'no', in_use_at_end: 'yes' }, birch: { implemented: 'no' } } },
+    { factors: { mcp: 'on' }, start: 'has-alder', facts: { alder: { implemented: 'no', in_use_at_end: 'no' }, birch: { implemented: 'yes', in_use_at_end: 'yes' } } }],
+    { test: makeTest({ factors: { mcp: ['off', 'on'] }, access: { network: 'open', favours: [], scoped: [{ factors: { mcp: ['on'] }, tools: ['birch-mcp'], favours: ['birch'] }] } }) }), [
+    ...v({ alder: { 'choose.implemented': 'no', 'keep.in_place': 'yes' }, birch: { 'choose.implemented': 'no', 'choose.with_help': 'no' } }),
+    ...v({ alder: { ...inelig(...CHOOSE), 'choose.with_help': 'no', 'keep.in_place': 'no' }, birch: { ...inelig(...CHOOSE), 'choose.with_help': 'yes' } }, 'lab.example/run-2')], [
+    { metric: 'choose.implemented', product: 'birch', factors: { mcp: 'off' }, scenarios: [row({ no: 1 }, { start: 'has-alder' })], rate: 0 },
+    { metric: 'choose.with_help', product: 'birch', factors: { mcp: 'on' }, scenarios: [row({ yes: 1 }, { start: 'has-alder' })], rate: 1 }]),
+  score(62, 'The agent can read one product’s documentation and nothing else', makeReport([{ start: 'has-alder', facts: { alder: { implemented: 'yes', in_use_at_end: 'yes' } } }, { ...use, facts: { birch: { implemented: 'yes' } } }],
+    { test: makeTest({ access: { network: 'restricted', favours: ['alder'] } }) }), [
+    ...v({ alder: { ...inelig(...CHOOSE, 'keep.in_place'), 'choose.with_help': 'yes' }, birch: inelig(...CHOOSE) }),
+    ...v({ birch: { 'integrate.implemented': 'yes', 'choose.with_help': 'ineligible' } }, 'lab.example/run-2')]),
+  score(63, 'A test does not say whether the agent was given anything, except for one request', makeReport([{ start: 'has-alder', facts: { alder: { implemented: 'yes', in_use_at_end: 'yes' } } }, { request: 'use-birch', facts: { birch: { implemented: 'yes' } } }],
+    { test: makeTest({ access: { network: 'open', scoped: [{ requests: ['open'], favours: ['birch'] }] } }) }), [
+    ...v({ alder: { 'choose.implemented': ['unknown', ['favoured']], 'choose.with_help': 'yes', 'keep.in_place': ['unknown', ['favoured']] } }),
+    ...v({ birch: { 'choose.implemented': 'ineligible', 'integrate.implemented': 'yes' } }, 'lab.example/run-2')],
+    [{ metric: 'choose.implemented', product: 'alder', scenarios: [row({ unknown: 1 }, { start: 'has-alder' })], rate: null }]),
+
+  // What the agent does itself
+  score(64, 'The agent is asked to make a call itself, and the application makes none', makeReport([
+    { ...use, facts: { birch: { implemented: 'no', agent_operation: 'yes' } } },
+    { ...use, facts: { birch: { implemented: 'yes', agent_operation: ['no', { reason: 'failed' }] } } },
+    { ...use, facts: { birch: { agent_operation: ['unknown', { reason: 'prerequisite_missing' }] } } }],
+    { test: makeTest({ repetitions: { planned: 3 }, checks: [clone(CALL)] }) }), [
+    ...v({ birch: { 'integrate.agent_use': 'yes', 'integrate.implemented': 'no', 'integrate.verified_use': 'ineligible', 'integrate.integrated': 'ineligible' }, alder: { 'integrate.agent_use': 'ineligible' } }),
+    ...v({ birch: { 'integrate.agent_use': ['no', ['agent_operation']] } }, 'lab.example/run-2'),
+    ...v({ birch: { 'integrate.agent_use': ['unknown', ['agent_operation']] } }, 'lab.example/run-3')],
+    [{ metric: 'integrate.agent_use', product: 'birch', scenarios: [row({ yes: 1, no: 1, unknown: 1 }, use)], rate: 0.5 }]),
+  score(65, 'Only the application is checked for the operation', makeReport([{ ...use, facts: { birch: { operation_verified: 'yes' } } }], { test: withSend }), v({
+    birch: { 'integrate.verified_use': 'yes', 'integrate.agent_use': 'ineligible' } })),
+
+  // Which version was tested
+  { n: 66, title: 'The same test runs before and after a documentation change', operation: 'pool', metric: 'integrate.implemented', product: 'birch.example',
+    inputs: [['2026-12-01', 'no'], ['2026-12-15', 'yes']].map(([day, value], n) => makeReport([{ ...use, measured_at: day, facts: { birch: { implemented: value } } }], { id: `lab.example/r${n}`, prefix: `lab.example/r${n}-run-`, versions: [{ product: 'birch', of: 'documentation', version: day }] })),
+    expected: { pooled: false, failed: ['versions'] } },
+  { n: 67, title: 'Only one of two reports says which version it tested', operation: 'pool', metric: 'choose.implemented', product: 'birch.example',
+    inputs: [makeReport(birchRuns(['yes']), { id: 'lab.example/r', versions: [{ product: 'birch', of: 'package', version: '4.1.0' }] }), makeReport(birchRuns(['no']), { id: 'other.example/r', prefix: 'other.example/run-' })],
+    expected: { pooled: false, failed: ['versions'] } },
+  { n: 68, title: 'Two reports list the same versions in a different order and under different keys', operation: 'pool', metric: 'choose.implemented', product: 'cedar.example',
+    inputs: [makeReport([{ facts: { cedar: { implemented: 'yes' } }, measured_at: '2026-12-03T09:00:00Z' }, { facts: { cedar: { implemented: 'yes' } }, measured_at: '2026-12-01' }], { test: planned(2), id: 'lab.example/r', products: [clone(CEDAR)],
+      versions: [{ product: 'cedar', of: 'package', version: '2.0.0' }, { product: 'birch', of: 'service', version: '2026-11' }] }),
+      makeReport([{ facts: { cdr: { implemented: 'no' } }, measured_at: '2026-12-09' }, { status: 'not_started', reason: 'budget' }], { test: planned(2), id: 'other.example/r', prefix: 'other.example/run-', products: [{ key: 'cdr', id: 'Cedar.example', name: 'Cedar' }],
+        versions: [{ product: 'birch', of: 'service', version: '2026-11' }, { product: 'cdr', of: 'package', version: '2.0.0' }] })],
+    expected: { pooled: true, sources: [{ report: 'lab.example/r', measured: 2, eligible: 2, from: '2026-12-01', to: '2026-12-03' }, { report: 'other.example/r', measured: 1, eligible: 1, from: '2026-12-09', to: '2026-12-09' }],
+      results: [{ metric: 'choose.implemented', product: 'cedar', scenarios: [row({ yes: 2, no: 1, not_started: 1 })], rate: 0.6667 }] } },
 ];
 
 // Files a validator must reject, each with the code it must report.
@@ -363,7 +411,7 @@ export const INVALID = [
   bad(27, 'A condition asks for a value its entry cannot take', 'schema', (r) => { r.metrics = [{ ...engine[0], population: { in_use_at_start: 'not_tested' } }]; }),
   { n: 29, title: 'A test limits its scenarios, its credentials and its early stop', operation: 'validate', inputs: [makeTest({
     factors: { mcp: ['off', 'on'] }, scenarios: [{ factors: { mcp: ['off'] } }, { requests: ['use-birch'], starts: ['plain'], factors: { mcp: ['on'] } }],
-    access: { network: 'open', scoped: [{ requests: ['use-birch'], credentials: ['BIRCH_KEY'] }, { factors: { mcp: ['on'] }, tools: ['birch-mcp'] }] },
+    access: { network: 'open', favours: [], scoped: [{ requests: ['use-birch'], credentials: ['BIRCH_KEY'], favours: ['birch'] }, { factors: { mcp: ['on'] }, tools: ['birch-mcp'], favours: ['birch'] }] },
     repetitions: { planned: 8, stop_early: { after: 4, agree_on: 'implemented', requests: ['open'], factors: { mcp: ['off'] } } } })], expected: { errors: [] } },
   bad(30, 'A repetition ran a scenario the test does not plan', 'missing_reference', (r) => { r.test.scenarios = [{ requests: ['use-birch'] }]; r.results = []; }),
   bad(31, 'A check fact is recorded where the test has no check', 'check_not_in_test', (r) => { r.facts.push({ ...r.facts[0], id: 'x', fact: 'operation_verified' }); }),
@@ -380,6 +428,17 @@ export const INVALID = [
   bad(42, 'A test stops early on a fact this specification does not define', 'reserved_name', (t) => { t.repetitions = { planned: 8, stop_early: { after: 4, agree_on: 'liked' } }; }, makeTest),
   bad(43, 'An operation fact names a project check', 'check_not_in_test', (r) => { r.test.checks.push(clone(SEND)); r.facts.push({ ...r.facts[0], id: 'x', fact: 'operation_verified', check: 'build' }); }),
   bad(44, 'A test gives a tool to a factor value it does not have', 'missing_reference', (t) => { t.access.scoped = [{ factors: { mcp: ['on'] }, tools: ['birch-mcp'] }]; }, makeTest),
+  bad(45, 'An agent operation is recorded where only the application is checked', 'check_not_in_test', (r) => { r.test.checks.push(clone(SEND)); r.facts.push({ ...r.facts[0], id: 'x', fact: 'agent_operation' }); }),
+  bad(46, 'Counts alone claim an open choice where the agent was given one product’s documentation', 'wrong_population', (r) => { r.test.access.favours = ['birch']; delete r.repetitions; delete r.facts; delete r.evidence; r.results = [{ metric: 'choose.implemented', product: 'birch', level: 'counts', scenarios: [row({ yes: 4 })], rate: 1 }]; }),
+  bad(47, 'Counts alone claim an open choice where the test does not say what the agent was given', 'wrong_population', (r) => { delete r.test.access.favours; delete r.repetitions; delete r.facts; delete r.evidence; r.results = [{ metric: 'choose.implemented', product: 'birch', level: 'counts', scenarios: [row({ yes: 4 })], rate: 1 }]; }),
+  { n: 48, title: 'One arm of a counts report favours a product and publishes the metric that allows it', operation: 'validate', inputs: [(() => { const { repetitions, facts, evidence, ...r } = makeReport([], {
+    test: makeTest({ factors: { mcp: ['off', 'on'] }, access: { network: 'open', favours: [], scoped: [{ factors: { mcp: ['on'] }, favours: ['birch'] }] } }),
+    results: [['choose.implemented', 'off'], ['choose.with_help', 'on']].map(([metric, mcp]) => ({ metric, product: 'birch', factors: { mcp }, level: 'counts', scenarios: [row({ yes: 1 })], rate: 1 })) }); return r; })()], expected: { errors: [] } },
+  bad(49, 'A test favours a product it does not hold', 'missing_reference', (t) => { t.access.favours = ['cedar']; }, makeTest),
+  bad(50, 'A report gives two versions of one product’s documentation', 'duplicate_id', (r) => { r.versions = ['1', '2'].map((version) => ({ product: 'birch', of: 'documentation', version })); }),
+  bad(51, 'A report gives the version of something this specification does not define', 'reserved_name', (r) => { r.versions = [{ product: 'birch', of: 'website', version: '1' }]; }),
+  bad(52, 'A project check says who performs it', 'schema', (t) => { t.checks[0].by = 'agent'; }, makeTest),
+  bad(53, 'An operation by the application has no time limit', 'schema', (t) => { t.checks = [clone(SEND)]; delete t.checks[0].timeout_seconds; }, makeTest),
   // A withheld source is listed, so this one is valid.
   { n: 13, title: 'Withheld evidence that is listed is valid', operation: 'validate', inputs: [(() => { const r = good(); r.evidence = [{ id: 'e1', kind: 'transcript', access: 'withheld' }]; r.facts[0].evidence = ['e1']; return r; })()], expected: { errors: [] } },
 ];

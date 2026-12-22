@@ -8,6 +8,7 @@ const ajv = new Ajv({ allErrors: true, strict: false });
 const shape = { test: ajv.compile(schema('test')), report: ajv.compile(schema('report')) };
 const VALUES = ['yes', 'no', 'unknown', 'not_tested'];
 const REQUESTS = ['open', 'names_product', 'names_several', 'names_another', 'replaces_product'];
+const FAVOURED = ['nothing', 'this_product', 'another', 'unknown'];
 
 /** Every error in a document, as { code, message }. An empty list means it is valid. */
 export function validate(document) {
@@ -40,7 +41,7 @@ function checkTest(test, add) {
   unique(test.products.map((p) => p.key), 'product key', add);
   unique(test.products.map((p) => p.id.toLowerCase()), 'product id', add);
   const keys = new Set(test.products.map((p) => p.key));
-  const refs = [...test.requests.flatMap((r) => [...(r.names ?? []), ...(r.replaces ?? [])]), ...test.starts.flatMap((s) => s.in_use ?? []), ...(test.checks ?? []).flatMap((c) => c.products ?? [])];
+  const refs = [...test.requests.flatMap((r) => [...(r.names ?? []), ...(r.replaces ?? [])]), ...test.starts.flatMap((s) => s.in_use ?? []), ...(test.checks ?? []).flatMap((c) => c.products ?? []), ...[test.access, ...(test.access.scoped ?? [])].flatMap((a) => a.favours ?? [])];
   for (const key of refs) if (!keys.has(key)) add('missing_reference', `product ${key}`);
   const scopes = [...(test.checks ?? []), ...(test.scenarios ?? []), ...(test.access.scoped ?? []), test.repetitions.stop_early ?? {}];
   for (const scope of scopes) {
@@ -57,6 +58,7 @@ function checkTest(test, add) {
   }
 }
 
+const VERSIONED = ['documentation', 'package', 'service', 'agent_tool'];
 const hasDomain = (name) => /^[a-z0-9-]+(\.[a-z0-9-]+)+\/.+/i.test(name);
 
 function checkReport(report, add, errors) {
@@ -74,6 +76,9 @@ function checkReport(report, add, errors) {
   const keyed = (x, ...names) => canonical([...names.map((name) => x[name] ?? null), x.factors ?? {}]);
   unique(report.results.map((r) => keyed({ ...r, origin: originOf(r) }, 'metric', 'product', 'origin')), 'result', add);
   for (const r of report.results) unique(r.scenarios.map((s) => keyed(s, 'request', 'start', 'agent', 'part')), `result ${r.metric} scenario`, add);
+
+  const versions = report.versions ?? [];
+  unique(versions.map((x) => `${x.product} ${x.of}`), 'version', add);
 
   for (const r of repetitions) {
     const counted = r.attempts.filter((a) => a.counted).length;
@@ -94,6 +99,10 @@ function checkReport(report, add, errors) {
   const planned = (x, where) => need(!test.scenarios || test.scenarios.some((s) => covers(s, x)), `${where} is not one of the test's scenarios`);
   for (const r of repetitions) { scenarioRefs(r, r.id); armRef(r.factors, r.id); planned(r, r.id); }
   const ids = { repetition: new Map(repetitions.map((r) => [r.id, r])), fact: new Set(facts.map((f) => f.id)), evidence: new Set((report.evidence ?? []).map((e) => e.id)), product: new Map(products.map((p) => [p.key, p])) };
+  for (const x of versions) {
+    need(ids.product.has(x.product), `version of ${x.product}`);
+    if (!VERSIONED.includes(x.of) && !hasDomain(x.of)) add('reserved_name', `version of ${x.of}`);
+  }
   for (const f of facts) {
     need(ids.repetition.has(f.repetition), `fact ${f.id} repetition ${f.repetition}`);
     need(ids.product.has(f.product), `fact ${f.id} product ${f.product}`);
@@ -114,7 +123,7 @@ function checkReport(report, add, errors) {
       else if (name === 'no_other_product') checkCondition(want, where);
       else if (name === 'metric') need(computable(metricAt(metrics, want) ?? {}), `${where} metric ${want}`);
       else if (![...FACTS, ...DERIVED].includes(name) && !hasDomain(name)) add('reserved_name', `${where} ${name}`);
-      else if ([want].flat().some((v) => !(name === 'request' ? REQUESTS : name === 'in_use_at_start' ? VALUES.slice(0, 3) : VALUES).includes(v))) add('schema', `${where} ${name} has a value it cannot take`);
+      else if ([want].flat().some((v) => !(name === 'request' ? REQUESTS : name === 'favoured' ? FAVOURED : name === 'in_use_at_start' ? VALUES.slice(0, 3) : VALUES).includes(v))) add('schema', `${where} ${name} has a value it cannot take`);
     }
   };
   for (const m of report.metrics ?? []) {
@@ -183,10 +192,12 @@ function checkResults(report, metrics, products, add) {
         const outside = [...DERIVED, ...Object.keys(CHECK_FACT)].some((name) => {
           if (population[name] === undefined) return false;
           // No repetition here, so a check fact is what the test alone settles: not tested, or not known yet.
-          const value = s.valueOf(sc, product, name);
-          return value !== 'unknown' && ![population[name]].flat().includes(value);
+          const value = s.valueOf({ ...sc, factors: r.factors }, product, name);
+          if ([population[name]].flat().includes(value)) return false;
+          // What the test leaves unknown stays unknown, so no repetition there can be a yes or a no.
+          return value !== 'unknown' ? sc.yes + sc.no + sc.unknown > 0 : DERIVED.includes(name) && sc.yes + sc.no > 0;
         });
-        return outside && sc.yes + sc.no + sc.unknown > 0;
+        return outside;
       });
       for (const sc of outsiders) add('wrong_population', `${where}, request ${sc.request}`);
       if (outsiders.length) continue;

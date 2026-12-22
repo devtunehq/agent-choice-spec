@@ -52,6 +52,6 @@ if (command === 'validate' && rest.length) {
   const [metric, product, ...files] = rest;
   const pooled = pool(files.map(readValid), metric, product);
   if (json) console.log(JSON.stringify(pooled, null, 2));
-  else if (pooled.pooled) { table(pooled.results); for (const s of pooled.sources) console.log(`  ${s.report}: ${s.measured} of ${s.eligible} measured`); }
+  else if (pooled.pooled) { table(pooled.results); for (const s of pooled.sources) console.log(`  ${s.report}: ${s.measured} of ${s.eligible} measured${s.from ? `, ${s.from} to ${s.to}` : ''}`); if (!pooled.versions.length) console.log('  No report says which version of a product or its documentation it tested.'); }
   else { console.log(`Not pooled. These differ: ${pooled.failed.join(', ')}`); for (const s of pooled.side_by_side) { console.log(s.report); table(s.results); } }
 } else fail(USAGE);

@@ -79,7 +79,8 @@
           }
         ],
         "access": {
-          "network": "open"
+          "network": "open",
+          "favours": []
         },
         "repetitions": {
           "planned": 1
@@ -208,7 +209,8 @@
           }
         ],
         "access": {
-          "network": "open"
+          "network": "open",
+          "favours": []
         },
         "repetitions": {
           "planned": 1
