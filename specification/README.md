@@ -1,6 +1,6 @@
 # Agent Choice Specification
 
-**Version 0.1, editor’s draft 1. Private candidate, not released.**
+**Version 0.1, editor’s draft 1. Published for comment.**
 
 This specification defines how to describe and measure how AI agents choose, integrate and keep products. It answers three questions.
 
