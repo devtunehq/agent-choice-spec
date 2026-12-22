@@ -1,6 +1,7 @@
 {
   "id": "25",
   "pooled": true,
+  "versions": [],
   "sources": [
     {
       "report": "lab.example/r",

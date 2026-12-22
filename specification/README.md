@@ -36,6 +36,10 @@ A tool can claim one role without the others. The claim names the specification 
 | Scorer | Reproduce every verdict and result in the conformance cases |
 | Reader | Refuse an unsupported version, show unknowns and coverage, and keep vendor extras when it rewrites a file |
 
+## Experimental parts
+
+These are the newest parts. No second tool has used them, so any of them may change or go in the next version: `favours`, `versions`, a check’s `by`, `choose.with_help`, `agent_operation` and `integrate.agent_use`.
+
 ## What this specification does not do
 
 It never says which tests are worth running, how to detect a fact, or which product is best. It has no overall score. A repeat run is new evidence and may give a different result.

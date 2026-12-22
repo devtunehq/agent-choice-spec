@@ -46,6 +46,7 @@ if (command === 'validate' && rest.length) {
   if (json) console.log(JSON.stringify(scored, null, 2));
   else {
     table(scored.results, Object.fromEntries(productsOf(report).map((p) => [p.key, p.name])));
+    for (const d of report.deviations) console.log(`What ran differs from the test in ${d.about}: ${d.reason}`);
     for (const m of scored.not_recomputable) console.log(`${m}: described in prose, not recomputable`);
   }
 } else if (command === 'pool' && rest.length >= 4) {

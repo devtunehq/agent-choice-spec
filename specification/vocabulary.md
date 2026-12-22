@@ -24,7 +24,7 @@ These apply to `check_passed`, `operation_verified` and `agent_operation`. Each 
 - A valid check that fails is `no` with the reason `failed`. A check that passes its time limit is `no` with the reason `timed_out`.
 - The value is `unknown` when the check cannot settle the question. The reason is `baseline_failed`, `check_edited`, `prerequisite_missing` or `not_run`.
 - The value is `not_tested` when the test has no check of that type covering the product in that request and start. A scorer derives this. A report must not say anything else there. A producer records it when a check could not apply to a product in that repetition.
-- For a producer: when an operation check ran and the product was not the one in use, `operation_verified` is `no` for a product the request named, and `not_tested` for any other. `agent_operation` works the same way when the agent did the operation with another product or never did it.
+- For a producer: when an operation check ran and the product was not the one in use, `operation_verified` is `no` for a product the request named, and `not_tested` for any other. `agent_operation` works the same way when the agent did the operation with another product or never did it. Neither is `no` when a missing prerequisite or an incomplete record could be why nothing was seen. That is `unknown`.
 
 ## Values derived from the test
 

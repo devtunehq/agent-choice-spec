@@ -98,7 +98,7 @@ function checkReport(report, add, errors) {
   };
   const planned = (x, where) => need(!test.scenarios || test.scenarios.some((s) => covers(s, x)), `${where} is not one of the test's scenarios`);
   for (const r of repetitions) { scenarioRefs(r, r.id); armRef(r.factors, r.id); planned(r, r.id); }
-  const ids = { repetition: new Map(repetitions.map((r) => [r.id, r])), fact: new Set(facts.map((f) => f.id)), evidence: new Set((report.evidence ?? []).map((e) => e.id)), product: new Map(products.map((p) => [p.key, p])) };
+  const ids = { repetition: new Map(repetitions.map((r) => [r.id, r])), fact: new Map(facts.map((f) => [f.id, f])), evidence: new Set((report.evidence ?? []).map((e) => e.id)), product: new Map(products.map((p) => [p.key, p])) };
   for (const x of versions) {
     need(ids.product.has(x.product), `version of ${x.product}`);
     if (!VERSIONED.includes(x.of) && !hasDomain(x.of)) add('reserved_name', `version of ${x.of}`);
@@ -106,7 +106,7 @@ function checkReport(report, add, errors) {
   for (const f of facts) {
     need(ids.repetition.has(f.repetition), `fact ${f.id} repetition ${f.repetition}`);
     need(ids.product.has(f.product), `fact ${f.id} product ${f.product}`);
-    if (f.replaces) need(ids.fact.has(f.replaces), `fact ${f.id} replaces ${f.replaces}`);
+    if (f.replaces) need(corrects(f, ids.fact), `fact ${f.id} replaces ${f.replaces}`);
     for (const e of f.evidence ?? []) need(ids.evidence.has(e), `fact ${f.id} evidence ${e}`);
     if (!FACTS.includes(f.fact) && !hasDomain(f.fact)) add('reserved_name', `fact ${f.fact}`);
     if (f.check) need((test.checks ?? []).some((c) => c.id === f.check), `fact ${f.id} check ${f.check}`);
@@ -137,12 +137,25 @@ function checkReport(report, add, errors) {
     need(ids.product.has(r.product), `result product ${r.product}`);
     armRef(r.factors, `result ${r.metric}`);
     for (const s of r.scenarios) { scenarioRefs(s, `result ${r.metric}`); planned({ ...s, factors: r.factors }, `result ${r.metric}`); }
-    if (metrics.get(r.metric)?.parts) for (const s of r.scenarios) need(metrics.get(r.metric).parts.some((p) => p.name === s.part), `result ${r.metric} part ${s.part}`);
-    if (r.level !== 'counts') need(report.facts && report.repetitions, `result ${r.metric} says ${r.level}`);
+    const metric = metrics.get(r.metric);
+    if (metric) for (const s of r.scenarios) need(metric.parts ? metric.parts.some((p) => p.name === s.part) : s.part === undefined, `result ${r.metric} part ${s.part}`);
+    if (metric && r.level !== 'counts') need(report.facts && computable(metric), `result ${r.metric} says ${r.level}`);
     if (r.level === 'evidence' && metrics.has(r.metric)) for (const f of uncited(report, metrics, r)) add('missing_reference', `result ${r.metric} says evidence and fact ${f.id} cites none`);
   }
   // What follows calculates, so it needs a report whose references resolve.
   if (!errors.length) checkResults(report, metrics, products, add);
+}
+
+/** Whether a fact replaces one about the same thing, with no way back to itself. */
+function corrects(fact, facts) {
+  const about = (f) => [f.repetition, f.product, f.fact, f.check ?? null];
+  const old = facts.get(fact.replaces), seen = new Set([fact.id]);
+  if (!old || !sameValue(about(old), about(fact))) return false;
+  for (let f = old; f; f = facts.get(f.replaces)) {
+    if (seen.has(f.id)) return false;
+    seen.add(f.id);
+  }
+  return true;
 }
 
 function loops(metric, metrics, path = []) {
@@ -156,59 +169,57 @@ const sameScenario = (a, b) => ['request', 'start', 'agent'].every((k) => a[k] =
 
 /** The yes and no facts a result rests on that cite no evidence. */
 function uncited(report, metrics, result) {
-  const own = new Set(), others = new Set(), seen = new Set();
-  const read = (condition, into) => {
+  const products = productsOf(report).map((p) => p.key), used = new Set(), seen = new Set();
+  // `about` is the products a condition is read for. A comparison is read for every other product of each.
+  const read = (condition, about) => {
     for (const [name, want] of Object.entries(condition ?? {})) {
-      if (name === 'any') want.forEach((c) => read(c, into));
-      else if (name === 'no_other_product') read(want, others);
-      else if (name === 'metric') readMetric(want, into);
-      else into.add(name);
+      if (name === 'any') want.forEach((c) => read(c, about));
+      else if (name === 'no_other_product') read(want, products.filter((p) => about.some((q) => q !== p)));
+      else if (name === 'metric') readMetric(want, about);
+      else for (const p of about) used.add(`${p} ${name}`);
     }
   };
-  const readMetric = (reference, into) => {
-    const key = `${reference} ${into === own}`, metric = metricAt(metrics, reference);
+  const readMetric = (reference, about) => {
+    const key = `${reference} ${about}`, metric = metricAt(metrics, reference);
     if (seen.has(key) || !metric) return;
     seen.add(key);
-    for (const rule of rulesOf(metric)) for (const c of [rule.population, rule.yes_when, rule.unknown_when]) read(c, into);
+    for (const rule of rulesOf(metric)) for (const c of [rule.population, rule.yes_when, rule.unknown_when]) read(c, about);
   };
-  readMetric(result.metric, own);
+  readMetric(result.metric, [result.product]);
   const replaced = new Set((report.facts ?? []).map((f) => f.replaces));
   const counted = new Set((report.repetitions ?? []).filter((x) =>
     sameArm(x, result) && originOf(x) === originOf(result) && result.scenarios.some((s) => sameScenario(s, x))).map((x) => x.id));
   return (report.facts ?? []).filter((f) => ['yes', 'no'].includes(f.value) && !replaced.has(f.id) && counted.has(f.repetition)
-    && (f.product === result.product ? own : others).has(f.fact) && !f.evidence?.length);
+    && used.has(`${f.product} ${f.fact}`) && !f.evidence?.length);
 }
 
 function checkResults(report, metrics, products, add) {
   const s = scorer(report);
-  const recomputed = report.facts && report.repetitions ? s.results() : [];
+  const recomputed = report.facts ? s.results() : [];
   for (const r of report.results) {
     const metric = metrics.get(r.metric);
     const product = products.find((p) => p.key === r.product);
     const where = `${r.metric} for ${r.product}`;
-    if (computable(metric)) {
-      const outsiders = r.scenarios.filter((sc) => {
-        const { population } = rulesOf(metric).find((rule) => !metric.parts || rule.name === sc.part);
-        const outside = [...DERIVED, ...Object.keys(CHECK_FACT)].some((name) => {
-          if (population[name] === undefined) return false;
-          // No repetition here, so a check fact is what the test alone settles: not tested, or not known yet.
-          const value = s.valueOf({ ...sc, factors: r.factors }, product, name);
-          if ([population[name]].flat().includes(value)) return false;
-          // What the test leaves unknown stays unknown, so no repetition there can be a yes or a no.
-          return value !== 'unknown' ? sc.yes + sc.no + sc.unknown > 0 : DERIVED.includes(name) && sc.yes + sc.no > 0;
-        });
-        return outside;
-      });
-      for (const sc of outsiders) add('wrong_population', `${where}, request ${sc.request}`);
-      if (outsiders.length) continue;
-      const expected = rates(metric, r.scenarios);
-      if (expected.rate !== r.rate || (r.parts && !sameValue(expected.parts, r.parts))) add('counts_inconsistent', `${where} rate`);
-    }
-    if (!report.facts || !report.repetitions || !computable(metric)) continue;
-    if (r.origin !== 'simulated' && r.scenarios.some((sc) => {
-      const own = report.repetitions.filter((x) => sameArm(x, r) && sameScenario(x, sc));
+    const simulated = originOf(r) === 'observed' && r.scenarios.some((sc) => {
+      const own = (report.repetitions ?? []).filter((x) => sameArm(x, r) && sameScenario(x, sc));
       return own.length && own.every((x) => x.origin === 'simulated');
-    })) { add('simulated_as_observed', where); continue; }
+    });
+    if (simulated) add('simulated_as_observed', where);
+    if (!computable(metric)) continue;
+    const rules = rulesOf(metric);
+    const outsiders = r.scenarios.filter((sc) => {
+      const scenario = { ...sc, factors: r.factors };
+      const highest = sc.yes + sc.no ? 2 : sc.unknown ? 1 : 0;
+      const at = metric.parts ? rules.findIndex((rule) => rule.name === sc.part) : 0;
+      const [, reach] = s.bounds(rules[at].population, scenario, product);
+      // A part counts nothing where the test alone gives the repetition to an earlier one.
+      return highest > reach || (highest > 0 && rules.slice(0, at).some((rule) => s.bounds(rule.population, scenario, product)[0] > 0));
+    });
+    for (const sc of outsiders) add('wrong_population', `${where}, request ${sc.request}`);
+    if (simulated || outsiders.length) continue;
+    const expected = rates(metric, r.scenarios);
+    if (expected.rate !== r.rate || (r.parts && !sameValue(expected.parts, r.parts))) add('counts_inconsistent', `${where} rate`);
+    if (!report.facts) continue;
     const mine = recomputed.find((x) => x.metric === r.metric && x.product === r.product && sameArm(x, r) && originOf(x) === originOf(r));
     const order = (list) => list.map(({ request, start, agent, part, yes, no, unknown, ineligible, not_started }) => JSON.stringify([request, start, agent, part ?? null, yes, no, unknown, ineligible, not_started])).sort();
     if (!mine || !sameValue(order(mine.scenarios), order(r.scenarios))) add('counts_inconsistent', `${where} counts`);

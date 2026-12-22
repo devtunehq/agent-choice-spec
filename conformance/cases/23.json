@@ -210,26 +210,54 @@
         {
           "id": "f1",
           "repetition": "lab.example/run-1",
-          "product": "birch",
+          "product": "alder",
           "fact": "implemented",
-          "value": "yes"
+          "value": "no"
         },
         {
           "id": "f2",
-          "repetition": "lab.example/run-2",
+          "repetition": "lab.example/run-1",
           "product": "birch",
           "fact": "implemented",
           "value": "yes"
         },
         {
           "id": "f3",
+          "repetition": "lab.example/run-2",
+          "product": "alder",
+          "fact": "implemented",
+          "value": "no"
+        },
+        {
+          "id": "f4",
+          "repetition": "lab.example/run-2",
+          "product": "birch",
+          "fact": "implemented",
+          "value": "yes"
+        },
+        {
+          "id": "f5",
+          "repetition": "lab.example/run-3",
+          "product": "alder",
+          "fact": "implemented",
+          "value": "no"
+        },
+        {
+          "id": "f6",
           "repetition": "lab.example/run-3",
           "product": "birch",
           "fact": "implemented",
           "value": "yes"
         },
         {
-          "id": "f4",
+          "id": "f7",
+          "repetition": "lab.example/run-4",
+          "product": "alder",
+          "fact": "implemented",
+          "value": "no"
+        },
+        {
+          "id": "f8",
           "repetition": "lab.example/run-4",
           "product": "birch",
           "fact": "implemented",

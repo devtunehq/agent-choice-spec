@@ -1,0 +1,23 @@
+{
+  "id": "69",
+  "pooled": true,
+  "results": [
+    {
+      "metric": "choose.implemented",
+      "product": "mail-1",
+      "scenarios": [
+        {
+          "request": "open",
+          "start": "plain",
+          "agent": "agent-a",
+          "yes": 0,
+          "no": 1,
+          "unknown": 1,
+          "ineligible": 0,
+          "not_started": 0
+        }
+      ],
+      "rate": 0
+    }
+  ]
+}

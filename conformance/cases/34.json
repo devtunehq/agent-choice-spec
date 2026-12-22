@@ -166,7 +166,7 @@
           "start": "plain",
           "agent": "agent-a",
           "status": "not_started",
-          "reason": "the first four agreed",
+          "reason": "the budget ran out",
           "id": "lab.example/run-5",
           "attempts": []
         },
@@ -175,7 +175,7 @@
           "start": "plain",
           "agent": "agent-a",
           "status": "not_started",
-          "reason": "the first four agreed",
+          "reason": "the budget ran out",
           "id": "lab.example/run-6",
           "attempts": []
         },
@@ -184,7 +184,7 @@
           "start": "plain",
           "agent": "agent-a",
           "status": "not_started",
-          "reason": "the first four agreed",
+          "reason": "the budget ran out",
           "id": "lab.example/run-7",
           "attempts": []
         },
@@ -193,7 +193,7 @@
           "start": "plain",
           "agent": "agent-a",
           "status": "not_started",
-          "reason": "the first four agreed",
+          "reason": "the budget ran out",
           "id": "lab.example/run-8",
           "attempts": []
         },

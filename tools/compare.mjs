@@ -12,7 +12,7 @@ export function differences(expected, got, input) {
   const out = [];
   const say = (what, want, have) => out.push({ what, want, have });
   if (!got) return [{ what: 'no answer' }];
-  for (const key of ['errors', 'failed', 'pooled']) if (key in expected && !isDeepStrictEqual(expected[key], got[key])) say(key, expected[key], got[key]);
+  for (const key of ['errors', 'failed', 'pooled', 'versions']) if (key in expected && !isDeepStrictEqual(expected[key], got[key])) say(key, expected[key], got[key]);
   if (expected.same_as_input && !isDeepStrictEqual(got.rewritten, input.inputs[0])) say('rewritten', 'the input unchanged', 'something else');
   if (typeof expected.verdicts === 'string') { if (got.verdicts !== expected.verdicts) say('verdicts', expected.verdicts, got.verdicts); }
   else for (const want of expected.verdicts ?? []) {

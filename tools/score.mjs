@@ -128,6 +128,29 @@ export function scorer(report) {
     return { value, because: [...new Set(because)].sort() };
   }
 
+  /**
+   * The lowest and highest rank a condition can reach in a scenario whose repetitions nobody has,
+   * going by the test alone: 0 for no, 1 for unknown, 2 for yes. Anything a run could still record is open.
+   */
+  function bounds(condition, scenario, product) {
+    const each = Object.entries(condition).map(([name, want]) => {
+      if (name === 'any') {
+        const tried = want.map((c) => bounds(c, scenario, product));
+        return [0, 1].map((end) => Math.max(...tried.map((t) => t[end])));
+      }
+      if (name === 'no_other_product') {
+        const others = products.filter((p) => p !== product).map((p) => bounds(want, scenario, p));
+        return [others.some(([, high]) => high === 2) ? 0 : 2, others.some(([low]) => low === 2) ? 0 : 2];
+      }
+      if (name === 'metric')
+        return [0, Math.max(...rulesOf(metricAt(metrics, want)).map((rule) => Math.min(...[rule.population, rule.yes_when].map((c) => bounds(c, scenario, product)[1]))))];
+      const value = valueOf(scenario, product, name);
+      if (!DERIVED.includes(name) && value !== 'not_tested') return [0, 2];
+      return Array(2).fill([want].flat().includes(value) ? 2 : value === 'unknown' ? 1 : 0);
+    });
+    return [0, 1].map((end) => Math.min(2, ...each.map((e) => e[end])));
+  }
+
   function judgeRule(rule, repetition, product) {
     const population = evaluate(rule.population, repetition, product);
     if (population.value === 'no') return { verdict: 'ineligible', because: [] };
@@ -196,7 +219,7 @@ export function scorer(report) {
     }
     return out;
   }
-  return { valueOf, verdicts, results };
+  return { bounds, verdicts, results };
 }
 
 /** A metric's rate, and each part's, from per-scenario counts. */
@@ -276,7 +299,11 @@ export function pool(reports, metric, productId) {
   reports.forEach((report, n) => {
     const rename = new Map(productsOf(report).map((p) => {
       let known = productsOf(merged).find((q) => sameId(q.id, p.id));
-      if (!known) { known = { ...p, key: productsOf(merged).some((q) => q.key === p.key) ? `${p.key}-${n}` : p.key }; merged.products.push(known); }
+      if (!known) {
+        known = { ...p };
+        while (productsOf(merged).some((q) => q.key === known.key)) known.key += '-';
+        merged.products.push(known);
+      }
       return [p.key, known.key];
     }));
     const fresh = new Set(report.repetitions.filter((r) => !seen.has(r.id)).map((r) => r.id));

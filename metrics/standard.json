@@ -86,7 +86,11 @@
     "id": "choose.with_help",
     "version": "0.1",
     "population": {
-      "request": "open"
+      "request": "open",
+      "favoured": [
+        "this_product",
+        "another"
+      ]
     },
     "yes_when": {
       "implemented": "yes"

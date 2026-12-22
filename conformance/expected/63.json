@@ -14,7 +14,10 @@
       "repetition": "lab.example/run-1",
       "product": "alder",
       "metric": "choose.with_help",
-      "verdict": "yes"
+      "verdict": "unknown",
+      "because": [
+        "favoured"
+      ]
     },
     {
       "repetition": "lab.example/run-1",

@@ -10,13 +10,15 @@ Scenarios with no measured repetition read Unmeasured and are listed. A measured
 
 Several products can earn credit in one repetition, so their rates need not add up to 1.
 
+A reader must show a report’s deviations beside its rates.
+
 ## Levels
 
 Each result declares its level.
 
 | Level | The report has | A reader can |
 | --- | --- | --- |
-| `counts` | Counts for each scenario and the metric’s definition | Check the arithmetic |
+| `counts` | Counts for each scenario and the metric’s definition. A metric with no rule can claim nothing higher. | Check the arithmetic |
 | `records` | Also every repetition and fact | Recompute every verdict |
 | `evidence` | Also evidence cited by each `yes` and `no` fact whose name the metric’s definition uses, in every part and in metrics it refers to, for the product and for any it is compared with | Audit the judgement, where access allows |
 
@@ -41,7 +43,7 @@ Products are joined by `id`. A repetition whose id appears in several reports is
 
 When any condition fails, show the reports side by side and list the names that failed. Do not name a winner or a trend across them.
 
-`versions` failing alone is different. The same test ran before and after a change, which is how a fix is measured. A reader may compare the two rates when it names what changed and shows both counts.
+`versions` failing alone is different when both reports give a version of the same thing and it changed. That is how a fix is measured. A reader may compare the two rates when it names what changed and shows both counts. When one report leaves out a version the other gives, nobody knows whether anything changed.
 
 Reports of different tests can still inform a reader. Compare matched tasks, starts, products, checks, access and dates, and list what differs.
 
