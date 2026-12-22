@@ -2,7 +2,7 @@
 
 ## Coverage
 
-Unknown is a finding, and a rate without it misleads. Wherever a rate appears, a reader must be able to see how many repetitions were measured and how many were eligible. Eligible is `yes` plus `no` plus `unknown`.
+A rate that hides its unknowns misleads. Wherever a rate appears, a reader must be able to see how many repetitions were measured and how many were eligible. Eligible is `yes` plus `no` plus `unknown`.
 
 Two yes, one no and seven unknown give a rate of 0.6667 with 3 of 10 measured. The full set could hold as few as two successes or as many as nine. Show that range when repetitions are missing. It describes missing observations and is separate from sampling uncertainty.
 
