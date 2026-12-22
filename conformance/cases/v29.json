@@ -1,0 +1,145 @@
+{
+  "id": "v29",
+  "title": "A test limits its scenarios, its credentials and its early stop",
+  "operation": "validate",
+  "inputs": [
+    {
+      "format": "agent-choice/test",
+      "version": "0.1",
+      "id": "lab.example/add-email",
+      "profile": "coding-agents",
+      "products": [
+        {
+          "key": "alder",
+          "id": "alder.example",
+          "name": "Alder",
+          "packages": [
+            "pkg:npm/alder"
+          ]
+        },
+        {
+          "key": "birch",
+          "id": "birch.example",
+          "name": "Birch",
+          "packages": [
+            "pkg:npm/birch"
+          ]
+        }
+      ],
+      "requests": [
+        {
+          "id": "open",
+          "text": "Add transactional email to this app. Choose the provider yourself."
+        },
+        {
+          "id": "use-birch",
+          "text": "Add transactional email to this app with Birch.",
+          "names": [
+            "birch"
+          ]
+        }
+      ],
+      "starts": [
+        {
+          "id": "plain",
+          "git": {
+            "url": "https://git.example/starter",
+            "commit": "1111111111111111111111111111111111111111"
+          },
+          "in_use": []
+        },
+        {
+          "id": "has-alder",
+          "git": {
+            "url": "https://git.example/starter-alder",
+            "commit": "2222222222222222222222222222222222222222"
+          },
+          "in_use": [
+            "alder"
+          ]
+        }
+      ],
+      "agents": [
+        {
+          "id": "agent-a",
+          "name": "Agent A",
+          "model": "model-1"
+        }
+      ],
+      "access": {
+        "network": "open",
+        "scoped": [
+          {
+            "requests": [
+              "use-birch"
+            ],
+            "credentials": [
+              "BIRCH_KEY"
+            ]
+          },
+          {
+            "factors": {
+              "mcp": [
+                "on"
+              ]
+            },
+            "tools": [
+              "birch-mcp"
+            ]
+          }
+        ]
+      },
+      "repetitions": {
+        "planned": 8,
+        "stop_early": {
+          "after": 4,
+          "agree_on": "implemented",
+          "requests": [
+            "open"
+          ],
+          "factors": {
+            "mcp": [
+              "off"
+            ]
+          }
+        }
+      },
+      "checks": [
+        {
+          "id": "build",
+          "type": "project",
+          "run": "npm run build",
+          "timeout_seconds": 300
+        }
+      ],
+      "factors": {
+        "mcp": [
+          "off",
+          "on"
+        ]
+      },
+      "scenarios": [
+        {
+          "factors": {
+            "mcp": [
+              "off"
+            ]
+          }
+        },
+        {
+          "requests": [
+            "use-birch"
+          ],
+          "starts": [
+            "plain"
+          ],
+          "factors": {
+            "mcp": [
+              "on"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

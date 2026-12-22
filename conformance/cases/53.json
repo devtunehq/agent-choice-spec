@@ -223,8 +223,9 @@
           "id": "vendor.example/split",
           "version": "1",
           "combine": "mean_of_scenarios",
-          "parts": {
-            "built": {
+          "parts": [
+            {
+              "name": "built",
               "population": {
                 "implemented": "yes"
               },
@@ -232,7 +233,8 @@
                 "default": "yes"
               }
             },
-            "said": {
+            {
+              "name": "said",
               "population": {
                 "committed": "yes"
               },
@@ -240,7 +242,7 @@
                 "implemented": "yes"
               }
             }
-          }
+          ]
         }
       ]
     }

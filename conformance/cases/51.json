@@ -136,8 +136,9 @@
           "id": "vendor.example/ordered",
           "version": "1",
           "combine": "mean_of_scenarios",
-          "parts": {
-            "code": {
+          "parts": [
+            {
+              "name": "code",
               "population": {
                 "request": "open"
               },
@@ -145,7 +146,8 @@
                 "implemented": "yes"
               }
             },
-            "words": {
+            {
+              "name": "words",
               "population": {
                 "request": "open"
               },
@@ -153,7 +155,7 @@
                 "committed": "yes"
               }
             }
-          }
+          ]
         }
       ]
     }

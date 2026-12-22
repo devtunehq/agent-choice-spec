@@ -44,6 +44,13 @@
       },
       "minItems": 1
     },
+    "scenarios": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/scope"
+      },
+      "minItems": 1
+    },
     "access": {
       "type": "object",
       "properties": {
@@ -67,6 +74,85 @@
             "type": "string",
             "minLength": 1
           }
+        },
+        "scoped": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "properties": {
+              "requests": {
+                "$ref": "#/$defs/scope/properties/requests"
+              },
+              "starts": {
+                "$ref": "#/$defs/scope/properties/starts"
+              },
+              "agents": {
+                "$ref": "#/$defs/scope/properties/agents"
+              },
+              "factors": {
+                "$ref": "#/$defs/scope/properties/factors"
+              },
+              "credentials": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "tools": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            },
+            "patternProperties": {
+              "^[a-z0-9-]+(\\.[a-z0-9-]+)+/.+$": {}
+            },
+            "additionalProperties": false,
+            "allOf": [
+              {
+                "anyOf": [
+                  {
+                    "required": [
+                      "requests"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "starts"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "agents"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "factors"
+                    ]
+                  }
+                ]
+              },
+              {
+                "anyOf": [
+                  {
+                    "required": [
+                      "credentials"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "tools"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
         }
       },
       "required": [
@@ -88,9 +174,38 @@
           "type": "integer",
           "minimum": 0
         },
-        "stop_when_first_agree": {
-          "type": "integer",
-          "minimum": 1
+        "stop_early": {
+          "type": "object",
+          "properties": {
+            "after": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "agree_on": {
+              "type": "string",
+              "minLength": 1
+            },
+            "requests": {
+              "$ref": "#/$defs/scope/properties/requests"
+            },
+            "starts": {
+              "$ref": "#/$defs/scope/properties/starts"
+            },
+            "agents": {
+              "$ref": "#/$defs/scope/properties/agents"
+            },
+            "factors": {
+              "$ref": "#/$defs/scope/properties/factors"
+            }
+          },
+          "required": [
+            "after",
+            "agree_on"
+          ],
+          "patternProperties": {
+            "^[a-z0-9-]+(\\.[a-z0-9-]+)+/.+$": {}
+          },
+          "additionalProperties": false
         }
       },
       "required": [
@@ -198,6 +313,9 @@
           "type": "string",
           "minLength": 1
         },
+        "text_sha256": {
+          "$ref": "#/$defs/sha"
+        },
         "names": {
           "type": "array",
           "items": {
@@ -214,13 +332,24 @@
         }
       },
       "required": [
-        "id",
-        "text"
+        "id"
       ],
       "patternProperties": {
         "^[a-z0-9-]+(\\.[a-z0-9-]+)+/.+$": {}
       },
-      "additionalProperties": false
+      "additionalProperties": false,
+      "oneOf": [
+        {
+          "required": [
+            "text"
+          ]
+        },
+        {
+          "required": [
+            "text_sha256"
+          ]
+        }
+      ]
     },
     "start": {
       "type": "object",
@@ -276,8 +405,7 @@
         }
       },
       "required": [
-        "id",
-        "in_use"
+        "id"
       ],
       "patternProperties": {
         "^[a-z0-9-]+(\\.[a-z0-9-]+)+/.+$": {}
@@ -394,7 +522,84 @@
         "required": [
           "operation"
         ]
+      },
+      "else": {
+        "required": [
+          "run"
+        ]
       }
+    },
+    "scope": {
+      "type": "object",
+      "properties": {
+        "requests": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/localId"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "starts": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/localId"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "agents": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/localId"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "factors": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "minItems": 1,
+            "uniqueItems": true
+          }
+        }
+      },
+      "patternProperties": {
+        "^[a-z0-9-]+(\\.[a-z0-9-]+)+/.+$": {}
+      },
+      "additionalProperties": false,
+      "anyOf": [
+        {
+          "required": [
+            "requests"
+          ]
+        },
+        {
+          "required": [
+            "starts"
+          ]
+        },
+        {
+          "required": [
+            "agents"
+          ]
+        },
+        {
+          "required": [
+            "factors"
+          ]
+        }
+      ]
+    },
+    "sha": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
     }
   }
 }

@@ -82,7 +82,10 @@
         "repetitions": {
           "planned": 8,
           "retries": 1,
-          "stop_when_first_agree": 4
+          "stop_early": {
+            "after": 4,
+            "agree_on": "implemented"
+          }
         },
         "checks": [
           {

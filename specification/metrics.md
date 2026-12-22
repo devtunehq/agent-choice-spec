@@ -12,7 +12,7 @@ A metric turns facts into a verdict for each repetition, and verdicts into a rat
 | `unknown_when` | Optional. A condition that makes the verdict `unknown` before `yes_when` is read. |
 | `unknown_counts_as` | Optional, and only `no`. In a completed repetition, an `unknown` answer to `yes_when` counts as `no`. |
 | `combine` | `mean_of_scenarios` or `pooled_repetitions` |
-| `parts` | Instead of `population`, `yes_when`, `unknown_when` and `unknown_counts_as`: an ordered object of named parts, each with its own |
+| `parts` | Instead of `population`, `yes_when`, `unknown_when` and `unknown_counts_as`: a list of parts in the order they are tried. Each has a `name` and its own |
 | `description` | Prose. A metric with a description and no rule cannot be recomputed. A scorer gives no verdicts or results of its own for it. A reader keeps the published results and shows them as not recomputable. |
 
 ## Conditions
@@ -26,7 +26,7 @@ A condition is an object. Every entry must hold. Each entry has one of these for
 | `"request"` or `"in_use_at_start"` | the same, for a [derived value](vocabulary.md#values-derived-from-the-test) |
 | `"any": [<condition>, …]` | at least one condition holds |
 | `"no_other_product": <condition>` | no other product in the test or the report meets the condition in this repetition |
-| `"metric": "<id>@<version>"` | the product’s verdict for that metric is `yes` |
+| `"metric": "<id>@<version>"` | the product’s verdict for that metric is `yes`. A standard metric’s version is this specification’s, as in `integrate.implemented@0.1`. |
 
 Each entry evaluates to `yes`, `no` or `unknown`.
 
@@ -99,6 +99,8 @@ The definitions are in [metrics/standard.json](../metrics/standard.json). They a
 | | `integrate.verified_use` | The request names this product alone and the test checks the operation | `operation_verified` |
 | Keep | `keep.in_place` | The product is active at the start, and the request is open or names only others | `in_use_at_end` |
 | | `keep.named` | The request names this product alone | `in_use_at_end` |
+
+A standard metric reads a request as one decision. When a request names one product and leaves the choice of another open, or names two products to use together, the standard metrics leave out what they cannot tell apart: the open choice in the first case and both products in the second. Ask for one thing in each request, or publish a vendor metric.
 
 They are independent questions. No one implies the next. A project check alone never proves an integration, because the untouched project usually passes it too.
 

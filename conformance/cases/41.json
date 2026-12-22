@@ -383,8 +383,9 @@
           "id": "vendor.example/stays",
           "version": "2",
           "combine": "mean_of_scenarios",
-          "parts": {
-            "in_place": {
+          "parts": [
+            {
+              "name": "in_place",
               "population": {
                 "request": "open",
                 "in_use_at_start": "yes"
@@ -393,7 +394,8 @@
                 "metric": "vendor.example/sole@1"
               }
             },
-            "finished": {
+            {
+              "name": "finished",
               "population": {
                 "request": "names_product"
               },
@@ -401,7 +403,7 @@
                 "in_use_at_end": "yes"
               }
             }
-          }
+          ]
         }
       ]
     }

@@ -13,32 +13,49 @@ Each document starts with `format` and `version`. A tool must refuse a `format` 
 | `id` | The author’s domain, a slash and a name, such as `example.com/add-email` |
 | `profile` | `coding-agents` |
 | `products` | The [products](#products) in scope |
-| `requests` | Each has an `id` and the exact `text` given to the agent. `names` lists the products the text asks for. `replaces` lists the products it asks the agent to replace, which do not go in `names`. If a product is in both, `replaces` decides. A request with neither leaves the product open. |
+| `requests` | Each has an `id` and the exact `text` given to the agent, or `text_sha256` when the author [withholds it](#withheld-requests). `names` lists the products the text asks for. `replaces` lists the products it asks the agent to replace, which do not go in `names`. If a product is in both, `replaces` decides. A request with neither leaves the product open. |
 | `starts` | The starting states. Each has an `id`, a source and `in_use`, the products already active in it. |
 | `agents` | Each has an `id`, a `name`, and optionally the `version` and `model` requested |
-| `access` | `network` is `open`, `restricted` or `none`. `credentials` and `tools` list names. A test must never hold a secret’s value. |
-| `repetitions` | `planned` per scenario, `retries` allowed after a failed attempt, and `stop_when_first_agree`, the number of agreeing repetitions that end a scenario early. Without it every planned repetition runs. |
+| `scenarios` | Optional. Which [scenarios](#scenarios) to run. Without it, all of them. |
+| `access` | `network` is `open`, `restricted` or `none`. `credentials` and `tools` list names every scenario gets. `scoped` lists more for some scenarios only: each entry has a [scope](#scenarios) and its own `credentials` or `tools`. A test must never hold a secret’s value. |
+| `repetitions` | `planned` per scenario, `retries` allowed after a failed attempt, and optionally a rule to [stop early](#stopping-early). Without that rule every planned repetition runs. |
 | `checks` | What must pass. See [checks](#checks). |
 | `factors` | Declared differences between otherwise identical arms, such as `{ "mcp": ["off", "on"] }` |
 | `requires` | Names of [vendor extras](#vendor-extras) a runner must understand to run the test as written |
 
+### Scenarios
+
 A **scenario** is one request, one start, one agent and one value for each factor. An **arm** is one combination of factor values.
+
+A **scope** picks out scenarios. It has one or more of `requests`, `starts` and `agents`, each a list of ids, and `factors`, such as `{ "mcp": ["on"] }`. It covers a scenario that matches every field it has. A field left out covers everything.
+
+A test’s `scenarios` is a list of scopes. The test plans every scenario that at least one of them covers, and no others. Use it when some requests, starts, agents or factor values do not belong together, such as a request that only makes sense in one starting project. A runner must give the names in an `access.scoped` entry to the scenarios its scope covers and to no others.
+
+### Stopping early
+
+`stop_early` has `after`, a number of repetitions, and `agree_on`, the name of a fact. It may have a [scope](#scenarios), and then applies only to the scenarios that scope covers.
+
+Take the first `after` completed repetitions of a scenario, in the order they were planned. Wait for any earlier one that is still running. A failed or cancelled repetition does not count, so a later one takes its place. They agree when the same products have `yes` for that fact in each, and no product in the test is `unknown` for it in any. When they agree, start no more repetitions of that scenario. One already running finishes and counts. The rest are `not_started`.
+
+### Withheld requests
+
+A request’s text can be private. `text_sha256` then stands in for `text`: the SHA-256, in lowercase hexadecimal, of the text’s UTF-8 bytes. A request has exactly one of the two. `names` and `replaces` must still be right. Anyone who has the text can confirm it, and a short or predictable text can be guessed from its hash.
 
 ### Starting states
 
 A source is `git` with a full `commit` of 40 or 64 lowercase hexadecimal characters, `archive` with a `sha256` of 64, or `empty` set to `true`. Exactly one must be present, because the commit or digest is what makes two starts the same.
 
-`git` and `archive` should have a `url` anyone can fetch. A private project leaves it out. The test is still valid and its reports can be read, scored and pooled. It is **portable** only when every start is empty or has a `url`, and a tool must say so when a test is not.
+`git` and `archive` should have a `url` anyone can fetch. A private project leaves it out. The test is still valid and its reports can be read, scored and pooled. It is **portable** only when every start is empty or has a `url` and every request has its `text`, and a tool must say so when a test is not.
 
-`in_use` must list every product in the test that is active at the start. A product in the test that is missing from the list was not active.
+`in_use` must list every product in the test that is active at the start. A product in the test that is missing from the list was not active. Leave `in_use` out when nobody knows what was active, as with a report built from old traces. Every product is then `unknown` at the start.
 
 ### Checks
 
-A `project` check runs a command on what the agent left. An `operation` check watches the application perform a named operation with a product. Each has an `id`, a `type`, and a `timeout_seconds`. `before` says what the check does on the untouched project: `passes`, or `any` when it may fail there, as a test for the requested feature does. Without it the check must pass there first. An operation check has an `operation`, a plain statement of what success proves. `products`, `requests` and `starts` limit a check to the ones listed, so two starting projects can each have their own build. Without them the check covers everything.
+A `project` check runs a command, `run`, on what the agent left. An `operation` check watches the application perform a named operation with a product. Each has an `id`, a `type`, and a `timeout_seconds`. `before` says what the check does on the untouched project: `passes`, or `any` when it may fail there, as a test for the requested feature does. Without it the check must pass there first. An operation check has an `operation`, a plain statement of what success proves. `products`, `requests` and `starts` limit a check to the ones listed, so two starting projects can each have their own build. Without them the check covers everything. Several checks of one type may cover the same product in the same scenario.
 
 ### The digest of a test
 
-Two tests are the same test when their digests are equal. The digest is the SHA-256, in lowercase hexadecimal, of the test serialised with the [JSON Canonicalization Scheme](https://www.rfc-editor.org/rfc/rfc8785). Numbers in a test must be integers.
+Two tests are the same test when their digests are equal. First replace every request’s `text` with its `text_sha256`, so a test has the same digest whether or not it withholds its requests. The digest is the SHA-256, in lowercase hexadecimal, of the result serialised with the [JSON Canonicalization Scheme](https://www.rfc-editor.org/rfc/rfc8785). Numbers in a test must be integers.
 
 ## Report
 
@@ -67,7 +84,7 @@ A report that publishes counts alone leaves out `repetitions`, `facts` and `evid
 A product has a `key`, an `id` and a `name`. It may list `packages` as [package URLs](https://github.com/package-url/purl-spec).
 
 - `key` is a local name, used for references inside one document.
-- `id` is the product’s identity everywhere. It is the vendor’s domain, such as `birch.example`. A vendor with several products adds a path for each, such as `birch.example/auth`. A product with no vendor domain uses its package URL without a version.
+- `id` is the product’s identity everywhere. It is the vendor’s domain, such as `birch.example`. A vendor with several products adds a path for each, such as `birch.example/auth`. A product with no vendor domain uses its package URL without a version. A product with neither, such as an internal service or a local stand-in, uses the domain of whoever wrote the test and a path, such as `lab.example/local/receiver`. That says who named it, not who makes it.
 
 Two products are the same product when their `id` values are equal after lowercasing. Keys and names never establish identity. Tools should warn when two different ids share a package. They must not join them.
 
@@ -77,7 +94,7 @@ A key must be unique across the test’s products and the report’s products.
 
 | Field | Meaning |
 | --- | --- |
-| `id` | Unique everywhere: the domain of whoever ran it, a slash and a name. A repetition keeps its id when a later report reuses it. |
+| `id` | Unique everywhere: the domain of whoever ran it, or of the tool that named it, a slash and a name. It does not depend on who publishes it. A repetition keeps its id when a later report reuses it. |
 | `request`, `start`, `agent`, `factors` | The scenario, by the test’s ids |
 | `status` | `completed`, `failed`, `cancelled` after it began, or `not_started` |
 | `reason` | Why it did not complete |
@@ -92,11 +109,11 @@ Attempt ids must be unique in a report. A completed repetition must have exactly
 
 ### Facts
 
-A fact is one statement about one product in one repetition. It has an `id`, a `repetition`, a `product` key, a `fact` name from the [vocabulary](vocabulary.md) and a `value` of `yes`, `no`, `unknown` or `not_tested`. It may have a `reason`, a list of `evidence` ids, and the details the vocabulary allows.
+A fact is one statement about one product in one repetition. It has an `id`, a `repetition`, a `product` key, a `fact` name from the [vocabulary](vocabulary.md) and a `value` of `yes`, `no`, `unknown` or `not_tested`. It may have a `reason`, a list of `evidence` ids, and the details the vocabulary allows. A [check fact](vocabulary.md#check-facts) may have a `check`, the id of the check it is about.
 
 - Facts are only ever added. A later judgement is a new fact whose `replaces` names the old fact’s id. A replaced fact no longer counts, even when the fact that replaced it is itself replaced.
 - A value of `no` needs a contrary observation or a complete view that shows absence. Anything less is `unknown`.
-- When two facts that still count give different values for the same repetition, product and name, the value is `unknown`.
+- When two facts that still count give different values for the same repetition, product and name, the value is `unknown`. Facts about different checks are combined as [check facts](vocabulary.md#check-facts) instead.
 - When no fact is recorded, the value is `unknown`, except where the vocabulary derives it from the test.
 
 Every reference in a report must resolve. Evidence that cannot be shared is listed with its `access`. It is never left out while something cites it.
@@ -118,12 +135,13 @@ A document is invalid when it breaks a schema or any rule below. A validator mus
 | `schema` | does not match the schema, or has a condition asking for a value its entry cannot take |
 | `unsupported_version` | has a format or version the tool does not support |
 | `start_not_pinned` | has a start without exactly one source, or a source without a full commit or digest |
-| `duplicate_id` | repeats an id or key that must be unique |
+| `duplicate_id` | repeats an id, key or part name that must be unique, a result for the same metric, product, arm and origin, or a scenario and part within a result |
 | `counted_attempts` | has a completed repetition without exactly one counted attempt, or any repetition with more than one |
-| `missing_reference` | refers to something it does not contain, has metrics that refer to each other in a loop, or has a metric that refers to one with no rule |
+| `missing_reference` | refers to something it does not contain, has a repetition or result for a scenario its test does not plan, claims a [level](reporting.md#levels) it does not support, has metrics that refer to each other in a loop, or has a metric that refers to one with no rule |
+| `check_not_in_test` | has a check fact, other than a plain `not_tested`, that no check in the test covers for that product and scenario, or a `check` that is not of the fact’s type |
 | `reserved_name` | uses a name without a domain that this specification does not define, or redefines one it does |
 | `simulated_as_observed` | publishes a result, not marked simulated, for a scenario whose only repetitions are simulated |
-| `wrong_population` | counts a scenario whose request or starting state puts it outside the metric’s population |
+| `wrong_population` | counts a scenario whose request, starting state or checks put it outside the metric’s population |
 | `counts_inconsistent` | publishes counts or a rate that its own facts or counts do not give |
 
 Check in these steps. Stop after the first step that finds an error, and report every code that step found.
@@ -132,4 +150,4 @@ Check in these steps. Stop after the first step that finds an error, and report 
 2. Its schema
 3. In a report, the test inside it, by steps 1, 2 and 4
 4. Every rule that needs no calculation
-5. `simulated_as_observed`, `wrong_population` and `counts_inconsistent`. The counts and rate of a result that is `simulated_as_observed` or `wrong_population` are not checked.
+5. `simulated_as_observed`, `wrong_population` and `counts_inconsistent`. A report that has repetitions and facts is checked against them whatever level its results declare. The counts and rate of a result that is `simulated_as_observed` or `wrong_population` are not checked.

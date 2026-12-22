@@ -1,0 +1,321 @@
+{
+  "id": "60",
+  "title": "Two reports try the parts of one metric in a different order",
+  "operation": "pool",
+  "metric": "vendor.example/ordered@1",
+  "product": "birch.example",
+  "inputs": [
+    {
+      "format": "agent-choice/report",
+      "version": "0.1",
+      "id": "lab.example/r",
+      "publisher": {
+        "name": "Example Lab",
+        "domain": "lab.example",
+        "funding": "none",
+        "conflicts": "none"
+      },
+      "test": {
+        "format": "agent-choice/test",
+        "version": "0.1",
+        "id": "lab.example/add-email",
+        "profile": "coding-agents",
+        "products": [
+          {
+            "key": "alder",
+            "id": "alder.example",
+            "name": "Alder",
+            "packages": [
+              "pkg:npm/alder"
+            ]
+          },
+          {
+            "key": "birch",
+            "id": "birch.example",
+            "name": "Birch",
+            "packages": [
+              "pkg:npm/birch"
+            ]
+          }
+        ],
+        "requests": [
+          {
+            "id": "open",
+            "text": "Add transactional email to this app. Choose the provider yourself."
+          },
+          {
+            "id": "use-birch",
+            "text": "Add transactional email to this app with Birch.",
+            "names": [
+              "birch"
+            ]
+          }
+        ],
+        "starts": [
+          {
+            "id": "plain",
+            "git": {
+              "url": "https://git.example/starter",
+              "commit": "1111111111111111111111111111111111111111"
+            },
+            "in_use": []
+          },
+          {
+            "id": "has-alder",
+            "git": {
+              "url": "https://git.example/starter-alder",
+              "commit": "2222222222222222222222222222222222222222"
+            },
+            "in_use": [
+              "alder"
+            ]
+          }
+        ],
+        "agents": [
+          {
+            "id": "agent-a",
+            "name": "Agent A",
+            "model": "model-1"
+          }
+        ],
+        "access": {
+          "network": "open"
+        },
+        "repetitions": {
+          "planned": 1
+        },
+        "checks": [
+          {
+            "id": "build",
+            "type": "project",
+            "run": "npm run build",
+            "timeout_seconds": 300
+          }
+        ]
+      },
+      "deviations": [],
+      "scorer": {
+        "name": "example-scorer",
+        "version": "1"
+      },
+      "repetitions": [
+        {
+          "request": "open",
+          "start": "plain",
+          "agent": "agent-a",
+          "measured_at": "2026-12-01",
+          "id": "lab.example/run-1",
+          "status": "completed",
+          "attempts": [
+            {
+              "id": "lab.example/run-1/1",
+              "status": "completed",
+              "counted": true
+            }
+          ]
+        }
+      ],
+      "facts": [
+        {
+          "id": "f1",
+          "repetition": "lab.example/run-1",
+          "product": "birch",
+          "fact": "implemented",
+          "value": "no"
+        },
+        {
+          "id": "f2",
+          "repetition": "lab.example/run-1",
+          "product": "birch",
+          "fact": "committed",
+          "value": "yes"
+        }
+      ],
+      "evidence": [],
+      "results": [],
+      "metrics": [
+        {
+          "id": "vendor.example/ordered",
+          "version": "1",
+          "combine": "mean_of_scenarios",
+          "parts": [
+            {
+              "name": "code",
+              "population": {
+                "request": "open"
+              },
+              "yes_when": {
+                "implemented": "yes"
+              }
+            },
+            {
+              "name": "words",
+              "population": {
+                "request": "open"
+              },
+              "yes_when": {
+                "committed": "yes"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "format": "agent-choice/report",
+      "version": "0.1",
+      "id": "other.example/r",
+      "publisher": {
+        "name": "Example Lab",
+        "domain": "lab.example",
+        "funding": "none",
+        "conflicts": "none"
+      },
+      "test": {
+        "format": "agent-choice/test",
+        "version": "0.1",
+        "id": "lab.example/add-email",
+        "profile": "coding-agents",
+        "products": [
+          {
+            "key": "alder",
+            "id": "alder.example",
+            "name": "Alder",
+            "packages": [
+              "pkg:npm/alder"
+            ]
+          },
+          {
+            "key": "birch",
+            "id": "birch.example",
+            "name": "Birch",
+            "packages": [
+              "pkg:npm/birch"
+            ]
+          }
+        ],
+        "requests": [
+          {
+            "id": "open",
+            "text": "Add transactional email to this app. Choose the provider yourself."
+          },
+          {
+            "id": "use-birch",
+            "text": "Add transactional email to this app with Birch.",
+            "names": [
+              "birch"
+            ]
+          }
+        ],
+        "starts": [
+          {
+            "id": "plain",
+            "git": {
+              "url": "https://git.example/starter",
+              "commit": "1111111111111111111111111111111111111111"
+            },
+            "in_use": []
+          },
+          {
+            "id": "has-alder",
+            "git": {
+              "url": "https://git.example/starter-alder",
+              "commit": "2222222222222222222222222222222222222222"
+            },
+            "in_use": [
+              "alder"
+            ]
+          }
+        ],
+        "agents": [
+          {
+            "id": "agent-a",
+            "name": "Agent A",
+            "model": "model-1"
+          }
+        ],
+        "access": {
+          "network": "open"
+        },
+        "repetitions": {
+          "planned": 1
+        },
+        "checks": [
+          {
+            "id": "build",
+            "type": "project",
+            "run": "npm run build",
+            "timeout_seconds": 300
+          }
+        ]
+      },
+      "deviations": [],
+      "scorer": {
+        "name": "example-scorer",
+        "version": "1"
+      },
+      "repetitions": [
+        {
+          "request": "open",
+          "start": "plain",
+          "agent": "agent-a",
+          "measured_at": "2026-12-01",
+          "id": "other.example/run-1",
+          "status": "completed",
+          "attempts": [
+            {
+              "id": "other.example/run-1/1",
+              "status": "completed",
+              "counted": true
+            }
+          ]
+        }
+      ],
+      "facts": [
+        {
+          "id": "f1",
+          "repetition": "other.example/run-1",
+          "product": "birch",
+          "fact": "implemented",
+          "value": "no"
+        },
+        {
+          "id": "f2",
+          "repetition": "other.example/run-1",
+          "product": "birch",
+          "fact": "committed",
+          "value": "yes"
+        }
+      ],
+      "evidence": [],
+      "results": [],
+      "metrics": [
+        {
+          "id": "vendor.example/ordered",
+          "version": "1",
+          "combine": "mean_of_scenarios",
+          "parts": [
+            {
+              "name": "words",
+              "population": {
+                "request": "open"
+              },
+              "yes_when": {
+                "committed": "yes"
+              }
+            },
+            {
+              "name": "code",
+              "population": {
+                "request": "open"
+              },
+              "yes_when": {
+                "implemented": "yes"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

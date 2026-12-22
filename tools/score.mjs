@@ -6,29 +6,49 @@ export const VERSION = '0.1';
 export const STANDARD = JSON.parse(readFileSync(new URL('../metrics/standard.json', import.meta.url), 'utf8'));
 export const FACTS = ['recommended', 'committed', 'implemented', 'default', 'check_passed', 'operation_verified', 'agent_operation', 'in_use_at_end'];
 export const DERIVED = ['request', 'in_use_at_start'];
-const CHECK_FACT = { check_passed: 'project', operation_verified: 'operation' };
+export const CHECK_FACT = { check_passed: 'project', operation_verified: 'operation' };
 
 export const sameId = (a, b) => a.toLowerCase() === b.toLowerCase();
-const canonical = (v) =>
+export const canonical = (v) =>
   Array.isArray(v) ? `[${v.map(canonical).join(',')}]`
   : v && typeof v === 'object' ? `{${Object.keys(v).sort().map((k) => `${JSON.stringify(k)}:${canonical(v[k])}`).join(',')}}`
   : JSON.stringify(v);
-export const digest = (test) => createHash('sha256').update(canonical(test)).digest('hex');
+const sha256 = (text) => createHash('sha256').update(text).digest('hex');
+/** Every request counts by the hash of its text, so a test that withholds one still has the same digest. */
+export const digest = (test) => sha256(canonical({
+  ...test, requests: test.requests.map(({ text, ...request }) => (text === undefined ? request : { ...request, text_sha256: sha256(text) })),
+}));
 export const sameValue = (a, b) => canonical(a) === canonical(b);
 
 /** Every metric a report can be scored on, by reference: standard ones by name, vendor ones by id@version. */
 export function metricsOf(report) {
   return new Map([...STANDARD.map((m) => [m.id, m]), ...(report.metrics ?? []).map((m) => [`${m.id}@${m.version}`, m])]);
 }
+/** The metric a condition's `id@version` names, standard or vendor. */
+export const metricAt = (metrics, reference) =>
+  metrics.get(reference) ?? STANDARD.find((m) => `${m.id}@${m.version}` === reference);
+/** The rules of a metric, in the order they are tried. */
+export const rulesOf = (metric) => metric.parts ?? [metric];
 /** The metrics a definition refers to directly. */
 export function refersTo(metric) {
   const inside = (c) => Object.entries(c ?? {}).flatMap(([k, v]) => (k === 'metric' ? [v] : k === 'any' ? v.flatMap(inside) : k === 'no_other_product' ? inside(v) : []));
-  return (metric.parts ? Object.values(metric.parts) : [metric]).flatMap((r) => [r.population, r.yes_when, r.unknown_when].flatMap(inside));
+  return rulesOf(metric).flatMap((r) => [r.population, r.yes_when, r.unknown_when].flatMap(inside));
 }
 export const computable = (metric) => Boolean(metric.parts ?? metric.yes_when);
 
 /** The products of a report: the test's, then its own. */
 export const productsOf = (report) => [...report.test.products, ...(report.products ?? [])];
+
+/** Whether a scenario is one of those `scope` lists. A field left out covers everything. */
+export const covers = (scope, { request, start, agent, factors }) =>
+  (scope.requests ?? [request]).includes(request) && (scope.starts ?? [start]).includes(start)
+  && (scope.agents ?? [agent]).includes(agent)
+  && Object.entries(scope.factors ?? {}).every(([name, values]) => values.includes(factors?.[name]));
+
+/** The checks behind a check fact for a product in a scenario. */
+export const checksFor = (report, fact, product, scenario) => (report.test.checks ?? []).filter((c) =>
+  c.type === CHECK_FACT[fact] && covers({ requests: c.requests, starts: c.starts }, scenario)
+  && (!c.products || c.products.some((k) => sameId(report.test.products.find((p) => p.key === k).id, product.id))));
 
 function derive(report, repetition, product, name) {
   const { test } = report;
@@ -42,7 +62,9 @@ function derive(report, repetition, product, name) {
     if (!has(names)) return 'names_another';
     return names.every((k) => sameId(idOf.get(k), product.id)) ? 'names_product' : 'names_several';
   }
-  if (has(test.starts.find((s) => s.id === repetition.start).in_use)) return 'yes';
+  const { in_use: inUse } = test.starts.find((s) => s.id === repetition.start);
+  if (!inUse) return 'unknown';
+  if (has(inUse)) return 'yes';
   return test.products.some((p) => sameId(p.id, product.id)) ? 'no' : 'unknown';
 }
 
@@ -54,18 +76,19 @@ export function scorer(report) {
   for (const f of report.facts ?? []) {
     if (replaced.has(f.id)) continue;
     const key = `${f.repetition}\n${f.product}\n${f.fact}`;
-    values.set(key, values.has(key) && values.get(key) !== f.value ? 'unknown' : f.value);
+    if (!values.has(key)) values.set(key, []);
+    values.get(key).push(f);
   }
-  const covered = (type, product, { request, start }) =>
-    (report.test.checks ?? []).some((c) => c.type === type
-      && (c.requests ?? [request]).includes(request) && (c.starts ?? [start]).includes(start)
-      && (!c.products || c.products.some((k) => sameId(products.find((p) => p.key === k).id, product.id))));
+  /** The one value a list of facts gives: none is unknown, and so is a disagreement. */
+  const settle = (facts) => (new Set(facts.map((f) => f.value)).size === 1 ? facts[0].value : 'unknown');
 
   function valueOf(repetition, product, name) {
     if (DERIVED.includes(name)) return derive(report, repetition, product, name);
-    const recorded = values.get(`${repetition.id}\n${product.key}\n${name}`);
-    if (recorded) return recorded;
-    return CHECK_FACT[name] && !covered(CHECK_FACT[name], product, repetition) ? 'not_tested' : 'unknown';
+    const recorded = values.get(`${repetition.id}\n${product.key}\n${name}`) ?? [];
+    if (!CHECK_FACT[name]) return settle(recorded);
+    // One failing check decides, then one that can't say. A check that could not apply is left out.
+    const each = checksFor(report, name, product, repetition).map((c) => settle(recorded.filter((f) => !f.check || f.check === c.id)));
+    return ['no', 'unknown', 'yes'].find((value) => each.includes(value)) ?? 'not_tested';
   }
 
   /** Evaluates a condition: its value, and the entries that gave a no or an unknown. */
@@ -81,7 +104,7 @@ export function scorer(report) {
         return { value: other ? 'no' : 'yes', because: [name] };
       }
       if (name === 'metric') {
-        const { verdict } = judge(metrics.get(want), repetition, product);
+        const { verdict } = judge(metricAt(metrics, want), repetition, product);
         return { value: verdict === 'ineligible' ? 'no' : verdict, because: [name] };
       }
       const value = valueOf(repetition, product, name);
@@ -107,9 +130,9 @@ export function scorer(report) {
   /** One repetition, product and metric. A metric with parts uses the first part it is eligible for. */
   function judge(metric, repetition, product) {
     if (!metric.parts) return judgeRule(metric, repetition, product);
-    for (const [part, rule] of Object.entries(metric.parts)) {
-      const judged = judgeRule(rule, repetition, product);
-      if (judged.verdict !== 'ineligible') return { ...judged, part };
+    for (const part of metric.parts) {
+      const judged = judgeRule(part, repetition, product);
+      if (judged.verdict !== 'ineligible') return { ...judged, part: part.name };
     }
     return { verdict: 'ineligible', because: [] };
   }
@@ -167,7 +190,7 @@ export function scorer(report) {
 export function rates(metric, scenarios) {
   const rate = combine(metric.combine, scenarios);
   if (!metric.parts) return { rate };
-  return { rate, parts: Object.fromEntries(Object.keys(metric.parts)
+  return { rate, parts: Object.fromEntries(metric.parts.map((part) => part.name)
     .filter((part) => scenarios.some((s) => s.part === part))
     .map((part) => [part, combine(metric.combine, scenarios.filter((s) => s.part === part))])) };
 }
@@ -209,7 +232,10 @@ export function pool(reports, metric, productId) {
   const every = (same) => reports.every((r) => same(reports[0], r));
   const definition = (r) => {
     const metrics = metricsOf(r), found = new Map(), next = [metric];
-    for (const id of next) if (metrics.has(id) && !found.has(id)) { found.set(id, metrics.get(id)); next.push(...refersTo(metrics.get(id))); }
+    for (const id of next) {
+      const known = metricAt(metrics, id);
+      if (known && !found.has(id)) { found.set(id, known); next.push(...refersTo(known)); }
+    }
     return found.size ? Object.fromEntries(found) : null;
   };
   if (!every((a, b) => digest(a.test) === digest(b.test))) failed.push('test');

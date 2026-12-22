@@ -72,16 +72,18 @@ const CEDAR = { key: 'cedar', id: 'cedar.example', name: 'Cedar' };
 const engine = [
   { id: 'vendor.example/sole', version: '1', population: { request: 'open' }, yes_when: { implemented: 'yes', no_other_product: { any: [{ implemented: 'yes' }, { committed: 'yes' }] } }, unknown_counts_as: 'no', combine: 'mean_of_scenarios' },
   { id: 'vendor.example/works', version: '1', population: { request: 'names_product' }, yes_when: { check_passed: 'yes', any: [{ implemented: 'yes' }, { in_use_at_end: 'yes' }] }, unknown_when: { check_passed: 'unknown' }, combine: 'mean_of_scenarios' },
-  { id: 'vendor.example/stays', version: '2', combine: 'mean_of_scenarios', parts: {
-    in_place: { population: { request: 'open', in_use_at_start: 'yes' }, yes_when: { metric: 'vendor.example/sole@1' } },
-    finished: { population: { request: 'names_product' }, yes_when: { in_use_at_end: 'yes' } } } },
+  { id: 'vendor.example/stays', version: '2', combine: 'mean_of_scenarios', parts: [
+    { name: 'in_place', population: { request: 'open', in_use_at_start: 'yes' }, yes_when: { metric: 'vendor.example/sole@1' } },
+    { name: 'finished', population: { request: 'names_product' }, yes_when: { in_use_at_end: 'yes' } }] },
 ];
 
 const openTwo = makeTest({ repetitions: { planned: 8 }, agents: [{ id: 'agent-a', name: 'Agent A' }, { id: 'agent-b', name: 'Agent B' }] });
 const arms = makeTest({ repetitions: { planned: 2 }, factors: { mcp: ['off', 'on'] } });
 
-const splitMetric = { id: 'vendor.example/split', version: '1', combine: 'mean_of_scenarios', parts: {
-      built: { population: { implemented: 'yes' }, yes_when: { default: 'yes' } }, said: { population: { committed: 'yes' }, yes_when: { implemented: 'yes' } } } };
+const splitMetric = { id: 'vendor.example/split', version: '1', combine: 'mean_of_scenarios', parts: [
+  { name: 'built', population: { implemented: 'yes' }, yes_when: { default: 'yes' } }, { name: 'said', population: { committed: 'yes' }, yes_when: { implemented: 'yes' } }] };
+const orderedMetric = { id: 'vendor.example/ordered', version: '1', combine: 'mean_of_scenarios', parts: [
+  { name: 'code', population: { request: 'open' }, yes_when: { implemented: 'yes' } }, { name: 'words', population: { request: 'open' }, yes_when: { committed: 'yes' } }] };
 
 export const CASES = [
   // Choose
@@ -156,7 +158,7 @@ export const CASES = [
     { facts: { birch: { implemented: 'yes' } }, attempts: [{ id: 'a1', status: 'failed', counted: false, reason: 'setup failed' }, { id: 'a2', status: 'completed', counted: true }] },
     ...birchRuns(['yes', 'yes', 'yes']),
     ...[5, 6, 7, 8].map(() => ({ status: 'not_started', reason: 'the first four agreed' }))],
-    { test: makeTest({ repetitions: { planned: 8, retries: 1, stop_when_first_agree: 4 } }) }), null,
+    { test: makeTest({ repetitions: { planned: 8, retries: 1, stop_early: { after: 4, agree_on: 'implemented' } } }) }), null,
     [{ metric: 'choose.implemented', product: 'birch', scenarios: [row({ yes: 4, not_started: 4 })], rate: 1 }]),
   { n: 24, title: 'A later edition reuses two earlier runs', operation: 'pool', metric: 'choose.implemented', product: 'birch.example',
     inputs: [makeReport(birchRuns(['yes', 'no']), { test: planned(4), id: 'lab.example/edition-1' }),
@@ -274,8 +276,7 @@ export const CASES = [
     { id: 'vendor.example/all', version: '1', population: {}, yes_when: { implemented: 'yes', check_passed: ['yes', 'not_tested'] }, combine: 'mean_of_scenarios' },
     { id: 'vendor.example/either', version: '1', population: {}, yes_when: { any: [{ implemented: 'yes', default: 'yes' }, { committed: 'yes' }] }, combine: 'mean_of_scenarios' }] }),
     v({ birch: { 'vendor.example/all@1': 'yes', 'vendor.example/either@1': ['no', ['committed', 'default']], 'choose.integrated': 'ineligible' }, alder: { 'vendor.example/all@1': ['unknown', ['implemented']] } })),
-  score(51, 'Both parts of a metric apply, and the first one decides', makeReport([{ facts: { birch: { implemented: 'no', committed: 'yes' } } }], { metrics: [{ id: 'vendor.example/ordered', version: '1', combine: 'mean_of_scenarios', parts: {
-    code: { population: { request: 'open' }, yes_when: { implemented: 'yes' } }, words: { population: { request: 'open' }, yes_when: { committed: 'yes' } } } }] }),
+  score(51, 'Both parts of a metric apply, and the first one decides', makeReport([{ facts: { birch: { implemented: 'no', committed: 'yes' } } }], { metrics: [orderedMetric] }),
     v({ birch: { 'vendor.example/ordered@1': 'no' } }), [{ metric: 'vendor.example/ordered@1', product: 'birch', scenarios: [row({ no: 1 }, { part: 'code' })], rate: 0, parts: { code: 0 } }]),
   score(52, 'A scenario that never began is left out', makeReport([...birchRuns(['yes', 'no']), { agent: 'agent-b', status: 'not_started', reason: 'budget' }], { test: openTwo }), null, [
     { metric: 'choose.implemented', product: 'birch', scenarios: [row({ yes: 1, no: 1 })], rate: 0.5 }]),
@@ -301,6 +302,32 @@ export const CASES = [
     ...v({ birch: { 'integrate.integrated': ['unknown', ['check_passed']] } }, 'lab.example/run-3'),
     ...v({ birch: { 'integrate.integrated': 'ineligible' } }, 'lab.example/run-4'),
   ]),
+  (() => {
+    const test = makeTest({ repetitions: { planned: 5 }, checks: [clone(SEND), { ...clone(SEND), id: 'deliver', operation: 'the email arrives' }] });
+    const report = makeReport(Array(5).fill(use), { test });
+    [['send', 'yes', 1], ['deliver', 'no', 1], ['send', 'yes', 2], [undefined, 'yes', 3], ['send', 'yes', 4], ['deliver', 'not_tested', 4], [undefined, 'yes', 5], ['deliver', 'no', 5]]
+      .forEach(([check, value, run], n) => report.facts.push({ id: `c${n}`, repetition: `lab.example/run-${run}`, product: 'birch', fact: 'operation_verified', value, ...(check ? { check } : {}) }));
+    return score(56, 'Two operation checks cover one product', report,
+      ['no', 'unknown', 'yes', 'yes', 'unknown'].flatMap((verdict, n) => v({ birch: { 'integrate.verified_use': verdict === 'yes' ? 'yes' : [verdict, ['operation_verified']] } }, `lab.example/run-${n + 1}`)),
+      [{ metric: 'integrate.verified_use', product: 'birch', scenarios: [row({ yes: 2, no: 1, unknown: 2 }, use)], rate: 0.6667 }]);
+  })(),
+  score(57, 'Nobody knows what the project used at the start', makeReport([{ facts: { alder: { implemented: 'no', in_use_at_end: 'yes' } } }],
+    { test: makeTest({ starts: [{ id: 'plain', git: { commit: '1'.repeat(40) } }] }) }), v({
+    alder: { 'choose.implemented': 'no', 'keep.in_place': ['unknown', ['in_use_at_start']] } })),
+  score(58, 'A vendor metric builds on a standard one', makeReport([{ ...use, facts: { birch: { implemented: 'yes', default: 'no' } } }, { ...use, facts: { birch: { implemented: 'yes', default: 'yes' } } }],
+    { test: planned(2), metrics: [{ id: 'vendor.example/ready', version: '1', population: { request: 'names_product' }, yes_when: { metric: 'integrate.implemented@0.1', default: 'yes' }, combine: 'mean_of_scenarios' }] }),
+    [...v({ birch: { 'vendor.example/ready@1': ['no', ['default']] } }), ...v({ birch: { 'vendor.example/ready@1': 'yes' } }, 'lab.example/run-2')],
+    [{ metric: 'vendor.example/ready@1', product: 'birch', scenarios: [row({ yes: 1, no: 1 }, use)], rate: 0.5 }]),
+  { n: 59, title: 'One report of a test withholds the request the other publishes', operation: 'pool', metric: 'choose.implemented', product: 'birch.example',
+    inputs: [makeReport(birchRuns(['yes']), { id: 'lab.example/r' }),
+      // The hashes of the two texts in makeTest, from sha256sum.
+      makeReport(birchRuns(['no']), { id: 'other.example/r', prefix: 'other.example/run-', test: makeTest({ requests: [
+        { id: 'open', text_sha256: 'ba77b7fd66048633f89c79ebae725b7e5d7779d55d7b06e4cae0c0226a8abc45' }, { id: 'use-birch', text_sha256: 'd675403394542155932e2d88c1f775705bb24ee559dbd7920a89ccd8d26da7b9', names: ['birch'] }] }) })],
+    expected: { pooled: true, results: [{ metric: 'choose.implemented', product: 'birch', scenarios: [row({ yes: 1, no: 1 })], rate: 0.5 }] } },
+  { n: 60, title: 'Two reports try the parts of one metric in a different order', operation: 'pool', metric: 'vendor.example/ordered@1', product: 'birch.example',
+    inputs: ['lab.example', 'other.example'].map((who, n) => makeReport([{ facts: { birch: { implemented: 'no', committed: 'yes' } } }], { id: `${who}/r`, prefix: `${who}/run-`,
+      metrics: [n ? { ...orderedMetric, parts: [...orderedMetric.parts].reverse() } : orderedMetric] })),
+    expected: { pooled: false, failed: ['metric'] } },
 ];
 
 // Files a validator must reject, each with the code it must report.
@@ -334,6 +361,25 @@ export const INVALID = [
   bad(25, 'An unsupported version is also missing a field', 'unsupported_version', (r) => { r.version = '0.2'; delete r.deviations; }),
   bad(26, 'A result with facts counts a request outside its population', 'wrong_population', (r) => { r.results[0].scenarios.push(row({ yes: 1 }, { request: 'use-birch' })); }),
   bad(27, 'A condition asks for a value its entry cannot take', 'schema', (r) => { r.metrics = [{ ...engine[0], population: { in_use_at_start: 'not_tested' } }]; }),
+  { n: 29, title: 'A test limits its scenarios, its credentials and its early stop', operation: 'validate', inputs: [makeTest({
+    factors: { mcp: ['off', 'on'] }, scenarios: [{ factors: { mcp: ['off'] } }, { requests: ['use-birch'], starts: ['plain'], factors: { mcp: ['on'] } }],
+    access: { network: 'open', scoped: [{ requests: ['use-birch'], credentials: ['BIRCH_KEY'] }, { factors: { mcp: ['on'] }, tools: ['birch-mcp'] }] },
+    repetitions: { planned: 8, stop_early: { after: 4, agree_on: 'implemented', requests: ['open'], factors: { mcp: ['off'] } } } })], expected: { errors: [] } },
+  bad(30, 'A repetition ran a scenario the test does not plan', 'missing_reference', (r) => { r.test.scenarios = [{ requests: ['use-birch'] }]; r.results = []; }),
+  bad(31, 'A check fact is recorded where the test has no check', 'check_not_in_test', (r) => { r.facts.push({ ...r.facts[0], id: 'x', fact: 'operation_verified' }); }),
+  bad(32, 'Counts alone are published for a check the test does not have', 'wrong_population', (r) => { delete r.repetitions; delete r.facts; delete r.evidence; r.results = [{ metric: 'choose.verified_use', product: 'birch', level: 'counts', scenarios: [row({ yes: 2 })], rate: 1 }]; }),
+  bad(33, 'A project check has no command', 'schema', (t) => { delete t.checks[0].run; }, makeTest),
+  bad(34, 'Simulated runs are published as observed counts', 'simulated_as_observed', (r) => { r.repetitions.forEach((x) => { x.origin = 'simulated'; }); r.results[0].level = 'counts'; }),
+  bad(35, 'Published counts contradict the facts beside them', 'counts_inconsistent', (r) => { r.results[0] = { ...r.results[0], level: 'counts', scenarios: [row({ yes: 2 })], rate: 1 }; }),
+  bad(36, 'A result lists one scenario twice', 'duplicate_id', (r) => { delete r.repetitions; delete r.facts; delete r.evidence; r.results = [{ metric: 'choose.implemented', product: 'birch', level: 'counts', scenarios: [row({ yes: 1 }), row({ no: 2 })], rate: 0.5 }]; }),
+  bad(37, 'A result claims evidence that no fact cites', 'missing_reference', (r) => { r.results[0].level = 'evidence'; }),
+  { n: 38, title: 'A result rests on evidence that is listed and withheld', operation: 'validate', inputs: [(() => { const r = good(); r.evidence = [{ id: 'e1', kind: 'code_change', access: 'withheld' }]; r.facts.forEach((f) => { f.evidence = ['e1']; }); r.results[0].level = 'evidence'; return r; })()], expected: { errors: [] } },
+  bad(39, 'A request has both its text and a hash', 'schema', (t) => { t.requests[0].text_sha256 = '0'.repeat(64); }, makeTest),
+  bad(40, 'Two parts of a metric share a name', 'duplicate_id', (r) => { r.metrics = [{ ...orderedMetric, parts: [orderedMetric.parts[0], { ...orderedMetric.parts[1], name: 'code' }] }]; }),
+  bad(41, 'One result is published twice', 'duplicate_id', (r) => { r.results.push(clone(r.results[0])); }),
+  bad(42, 'A test stops early on a fact this specification does not define', 'reserved_name', (t) => { t.repetitions = { planned: 8, stop_early: { after: 4, agree_on: 'liked' } }; }, makeTest),
+  bad(43, 'An operation fact names a project check', 'check_not_in_test', (r) => { r.test.checks.push(clone(SEND)); r.facts.push({ ...r.facts[0], id: 'x', fact: 'operation_verified', check: 'build' }); }),
+  bad(44, 'A test gives a tool to a factor value it does not have', 'missing_reference', (t) => { t.access.scoped = [{ factors: { mcp: ['on'] }, tools: ['birch-mcp'] }]; }, makeTest),
   // A withheld source is listed, so this one is valid.
   { n: 13, title: 'Withheld evidence that is listed is valid', operation: 'validate', inputs: [(() => { const r = good(); r.evidence = [{ id: 'e1', kind: 'transcript', access: 'withheld' }]; r.facts[0].evidence = ['e1']; return r; })()], expected: { errors: [] } },
 ];

@@ -267,6 +267,9 @@
           },
           "failure_first": {
             "type": "boolean"
+          },
+          "check": {
+            "$ref": "#/$defs/localId"
           }
         },
         "required": [
@@ -587,11 +590,15 @@
           "const": "no"
         },
         "parts": {
-          "type": "object",
-          "minProperties": 1,
-          "additionalProperties": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
             "type": "object",
             "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1
+              },
               "population": {
                 "$ref": "#/$defs/condition"
               },
@@ -606,6 +613,7 @@
               }
             },
             "required": [
+              "name",
               "population",
               "yes_when"
             ],

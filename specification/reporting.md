@@ -18,7 +18,9 @@ Each result declares its level.
 | --- | --- | --- |
 | `counts` | Counts for each scenario and the metric’s definition | Check the arithmetic |
 | `records` | Also every repetition and fact | Recompute every verdict |
-| `evidence` | Also evidence behind each `yes` and `no` fact the metric uses | Audit the judgement, where access allows |
+| `evidence` | Also evidence cited by each `yes` and `no` fact whose name the metric’s definition uses, in every part and in metrics it refers to, for the product and for any it is compared with | Audit the judgement, where access allows |
+
+`counts` proves only the arithmetic. It cannot show that the runs happened, or were observed and not simulated. A report that has repetitions and facts must publish counts that agree with them, whatever level it declares. To publish counts for runs it does not include, use a separate report.
 
 A reader asked which repetitions earned a credit in a `counts` result must answer that the level does not say. That is different from unknown.
 
@@ -42,4 +44,4 @@ Reports of different tests can still inform a reader. Compare matched tasks, sta
 
 ## Disclosure
 
-A report must say who published it, who paid and what conflicts exist. It should give the uncertainty method behind any range, any early stopping, and any repetitions shared with another report. Never require private prompts, repositories, credentials or transcripts to be published. Say what was withheld.
+A report must say who published it, who paid and what conflicts exist. It should give the uncertainty method behind any range, any early stopping the test does not declare, and any repetitions shared with another report. Never require private prompts, repositories, credentials or transcripts to be published. Say what was withheld.

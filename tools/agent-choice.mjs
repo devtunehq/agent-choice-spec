@@ -18,8 +18,11 @@ const readValid = (file) => {
   if (errors.length) fail(`${file} is not valid:\n${errors.map((e) => `  ${e.code}: ${e.message}`).join('\n')}`);
   return document;
 };
-/** A start with no address is valid, but nobody else can run the test. */
-const notPortable = (test) => test.starts.filter((s) => !s.empty && !(s.git ?? s.archive).url).map((s) => s.id);
+/** A start with no address or a request with no text is valid, but nobody else can run the test. */
+const notPortable = (test) => [
+  ...test.starts.filter((s) => !s.empty && !(s.git ?? s.archive).url).map((s) => `start ${s.id} has no address another runner can fetch`),
+  ...test.requests.filter((r) => r.text === undefined).map((r) => `request ${r.id} withholds its text`),
+];
 function table(results, names = {}) {
   for (const r of results) {
     const c = coverage(r.scenarios);
@@ -35,7 +38,7 @@ if (command === 'validate' && rest.length) {
     if (errors.length) bad += 1;
     console.log(`${file}: ${errors.length ? 'not valid' : 'valid'}`);
     for (const e of errors) console.log(`  ${e.code}: ${e.message}`);
-    if (!errors.length) for (const s of notPortable(document.test ?? document)) console.log(`  not portable: start ${s} has no address another runner can fetch`);
+    if (!errors.length) for (const s of notPortable(document.test ?? document)) console.log(`  not portable: ${s}`);
   }
   process.exitCode = bad ? 1 : 0;
 } else if (command === 'score' && rest.length === 1) {

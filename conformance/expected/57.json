@@ -1,0 +1,20 @@
+{
+  "id": "57",
+  "verdicts": [
+    {
+      "repetition": "lab.example/run-1",
+      "product": "alder",
+      "metric": "choose.implemented",
+      "verdict": "no"
+    },
+    {
+      "repetition": "lab.example/run-1",
+      "product": "alder",
+      "metric": "keep.in_place",
+      "verdict": "unknown",
+      "because": [
+        "in_use_at_start"
+      ]
+    }
+  ]
+}
