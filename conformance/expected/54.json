@@ -17,7 +17,10 @@
       "repetition": "lab.example/run-1",
       "product": "birch",
       "metric": "integrate.implemented",
-      "verdict": "ineligible"
+      "verdict": "no",
+      "because": [
+        "implemented"
+      ]
     },
     {
       "repetition": "lab.example/run-2",

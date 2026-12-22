@@ -57,7 +57,9 @@ function derive(report, repetition, product, name) {
   if (name === 'request') {
     const request = test.requests.find((r) => r.id === repetition.request);
     if (has(request.replaces)) return 'replaces_product';
-    const names = request.names ?? [];
+    // A product being replaced is not one the request asks for, even when it is listed in both.
+    const replaced = (request.replaces ?? []).map((k) => idOf.get(k));
+    const names = (request.names ?? []).filter((k) => !replaced.some((id) => sameId(id, idOf.get(k))));
     if (!names.length) return 'open';
     if (!has(names)) return 'names_another';
     return names.every((k) => sameId(idOf.get(k), product.id)) ? 'names_product' : 'names_several';

@@ -286,7 +286,7 @@ export const CASES = [
     const report = makeReport([{ request: 'switch', start: 'has-alder', facts: { birch: { implemented: 'no' } } }], { test: makeTest({ requests: [{ id: 'switch', text: 'Replace Alder with Birch.', names: ['alder', 'birch'], replaces: ['alder'] }, { id: 'use-birch', text: 'Add email with Birch.', names: ['birch'] }] }) });
     report.repetitions.push({ ...report.repetitions[0], id: 'lab.example/run-2', request: 'use-birch', attempts: [{ id: 'second', status: 'completed', counted: true }] });
     ['no', 'yes', 'yes'].forEach((value, n) => report.facts.push({ id: `c${n}`, repetition: 'lab.example/run-2', product: 'birch', fact: 'implemented', value, ...(n ? { replaces: `c${n - 1}` } : {}) }));
-    return score(54, 'A fact is replaced twice, and a replaced product is also named', report, [...v({ alder: { 'keep.in_place': 'ineligible', 'integrate.implemented': 'ineligible' }, birch: { 'integrate.implemented': 'ineligible' } }), ...v({ birch: { 'integrate.implemented': 'yes' } }, 'lab.example/run-2')]);
+    return score(54, 'A fact is replaced twice, and a replaced product is also named', report, [...v({ alder: { 'keep.in_place': 'ineligible', 'integrate.implemented': 'ineligible' }, birch: { 'integrate.implemented': ['no', ['implemented']] } }), ...v({ birch: { 'integrate.implemented': 'yes' } }, 'lab.example/run-2')]);
   })(),
   score(55, 'Each start has its own check, and one request has none', makeReport([
     { facts: { birch: { implemented: 'yes', default: 'yes' } } },

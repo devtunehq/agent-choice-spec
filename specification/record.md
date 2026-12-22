@@ -13,7 +13,7 @@ Each document starts with `format` and `version`. A tool must refuse a `format` 
 | `id` | The author’s domain, a slash and a name, such as `example.com/add-email` |
 | `profile` | `coding-agents` |
 | `products` | The [products](#products) in scope |
-| `requests` | Each has an `id` and the exact `text` given to the agent, or `text_sha256` when the author [withholds it](#withheld-requests). `names` lists the products the text asks for. `replaces` lists the products it asks the agent to replace, which do not go in `names`. If a product is in both, `replaces` decides. A request with neither leaves the product open. |
+| `requests` | Each has an `id` and the exact `text` given to the agent, or `text_sha256` when the author [withholds it](#withheld-requests). `names` lists the products the text asks for. `replaces` lists the products it asks the agent to replace, which do not go in `names`. A product in both is only being replaced: read `names` as if it were not there. A request with neither leaves the product open. |
 | `starts` | The starting states. Each has an `id`, a source and `in_use`, the products already active in it. |
 | `agents` | Each has an `id`, a `name`, and optionally the `version` and `model` requested |
 | `scenarios` | Optional. Which [scenarios](#scenarios) to run. Without it, all of them. |
