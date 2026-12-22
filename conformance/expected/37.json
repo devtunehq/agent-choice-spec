@@ -2,7 +2,7 @@
   "id": "37",
   "results": [
     {
-      "metric": "choose.implemented",
+      "metric": "pick.implemented",
       "product": "birch",
       "factors": {
         "mcp": "off"
@@ -22,7 +22,7 @@
       "rate": 0
     },
     {
-      "metric": "choose.implemented",
+      "metric": "pick.implemented",
       "product": "birch",
       "factors": {
         "mcp": "on"
@@ -42,7 +42,7 @@
       "rate": 1
     },
     {
-      "metric": "choose.implemented",
+      "metric": "pick.implemented",
       "product": "birch",
       "factors": {
         "mcp": "off"

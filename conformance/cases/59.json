@@ -2,11 +2,11 @@
   "id": "59",
   "title": "One report of a test withholds the request the other publishes",
   "operation": "pool",
-  "metric": "choose.implemented",
+  "metric": "pick.implemented",
   "product": "birch.example",
   "inputs": [
     {
-      "format": "agent-choice/report",
+      "format": "agent-picks/report",
       "version": "0.1",
       "id": "lab.example/r",
       "publisher": {
@@ -16,7 +16,7 @@
         "conflicts": "none"
       },
       "test": {
-        "format": "agent-choice/test",
+        "format": "agent-picks/test",
         "version": "0.1",
         "id": "lab.example/add-email",
         "profile": "coding-agents",
@@ -41,7 +41,7 @@
         "requests": [
           {
             "id": "open",
-            "text": "Add transactional email to this app. Choose the provider yourself."
+            "text": "Add transactional email to this app. Pick the provider yourself."
           },
           {
             "id": "use-birch",
@@ -129,7 +129,7 @@
       "results": []
     },
     {
-      "format": "agent-choice/report",
+      "format": "agent-picks/report",
       "version": "0.1",
       "id": "other.example/r",
       "publisher": {
@@ -139,7 +139,7 @@
         "conflicts": "none"
       },
       "test": {
-        "format": "agent-choice/test",
+        "format": "agent-picks/test",
         "version": "0.1",
         "id": "lab.example/add-email",
         "profile": "coding-agents",
@@ -164,7 +164,7 @@
         "requests": [
           {
             "id": "open",
-            "text_sha256": "ba77b7fd66048633f89c79ebae725b7e5d7779d55d7b06e4cae0c0226a8abc45"
+            "text_sha256": "625573e656f004c82bbb1620f1b4cf88e47faeeeefd8ef9845e8c9da929502c3"
           },
           {
             "id": "use-birch",

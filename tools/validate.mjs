@@ -14,7 +14,7 @@ const FAVOURED = ['nothing', 'this_product', 'another', 'unknown'];
 export function validate(document) {
   const errors = [];
   const add = (code, message) => errors.push({ code, message });
-  const kind = { 'agent-choice/test': 'test', 'agent-choice/report': 'report' }[document?.format];
+  const kind = { 'agent-picks/test': 'test', 'agent-picks/report': 'report' }[document?.format];
   if (!kind || document.version !== VERSION) return [{ code: 'unsupported_version', message: `${document?.format} ${document?.version}` }];
   const checkShape = (name, value) => {
     if (shape[name](value)) return true;
@@ -23,7 +23,7 @@ export function validate(document) {
   };
   if (!checkShape(kind, document)) return errors;
   if (kind === 'test') { checkTest(document, add); return errors; }
-  if (document.test.version !== VERSION || document.test.format !== 'agent-choice/test')
+  if (document.test.version !== VERSION || document.test.format !== 'agent-picks/test')
     return [{ code: 'unsupported_version', message: 'the embedded test' }];
   if (!checkShape('test', document.test)) return errors;
   checkTest(document.test, add);

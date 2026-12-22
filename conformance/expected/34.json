@@ -2,7 +2,7 @@
   "id": "34",
   "results": [
     {
-      "metric": "choose.implemented",
+      "metric": "pick.implemented",
       "product": "birch",
       "scenarios": [
         {

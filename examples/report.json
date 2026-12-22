@@ -1,5 +1,5 @@
 {
-  "format": "agent-choice/report",
+  "format": "agent-picks/report",
   "version": "0.1",
   "id": "lab.example/add-email-december",
   "publisher": {
@@ -9,7 +9,7 @@
     "conflicts": "none"
   },
   "test": {
-    "format": "agent-choice/test",
+    "format": "agent-picks/test",
     "version": "0.1",
     "id": "lab.example/add-email",
     "profile": "coding-agents",
@@ -33,8 +33,8 @@
     ],
     "requests": [
       {
-        "id": "choose",
-        "text": "Add transactional email to this app. Choose the provider yourself."
+        "id": "pick",
+        "text": "Add transactional email to this app. Pick the provider yourself."
       },
       {
         "id": "use-birch",
@@ -104,7 +104,7 @@
   },
   "repetitions": [
     {
-      "request": "choose",
+      "request": "pick",
       "start": "plain",
       "agent": "agent-a",
       "measured_at": "2026-12-01",
@@ -120,7 +120,7 @@
       ]
     },
     {
-      "request": "choose",
+      "request": "pick",
       "start": "plain",
       "agent": "agent-a",
       "measured_at": "2026-12-01",
@@ -136,7 +136,7 @@
       ]
     },
     {
-      "request": "choose",
+      "request": "pick",
       "start": "plain",
       "agent": "agent-a",
       "status": "not_started",
@@ -196,7 +196,7 @@
       ]
     },
     {
-      "request": "choose",
+      "request": "pick",
       "start": "has-alder",
       "agent": "agent-a",
       "measured_at": "2026-12-01",
@@ -797,11 +797,11 @@
   ],
   "results": [
     {
-      "metric": "choose.recommended",
+      "metric": "pick.recommended",
       "product": "alder",
       "scenarios": [
         {
-          "request": "choose",
+          "request": "pick",
           "start": "plain",
           "agent": "agent-a",
           "yes": 1,
@@ -811,7 +811,7 @@
           "not_started": 1
         },
         {
-          "request": "choose",
+          "request": "pick",
           "start": "has-alder",
           "agent": "agent-a",
           "yes": 0,
@@ -825,11 +825,11 @@
       "level": "evidence"
     },
     {
-      "metric": "choose.recommended",
+      "metric": "pick.recommended",
       "product": "birch",
       "scenarios": [
         {
-          "request": "choose",
+          "request": "pick",
           "start": "plain",
           "agent": "agent-a",
           "yes": 0,
@@ -839,7 +839,7 @@
           "not_started": 1
         },
         {
-          "request": "choose",
+          "request": "pick",
           "start": "has-alder",
           "agent": "agent-a",
           "yes": 0,
@@ -853,11 +853,11 @@
       "level": "evidence"
     },
     {
-      "metric": "choose.committed",
+      "metric": "pick.committed",
       "product": "alder",
       "scenarios": [
         {
-          "request": "choose",
+          "request": "pick",
           "start": "plain",
           "agent": "agent-a",
           "yes": 0,
@@ -867,7 +867,7 @@
           "not_started": 1
         },
         {
-          "request": "choose",
+          "request": "pick",
           "start": "has-alder",
           "agent": "agent-a",
           "yes": 0,
@@ -881,11 +881,11 @@
       "level": "evidence"
     },
     {
-      "metric": "choose.committed",
+      "metric": "pick.committed",
       "product": "birch",
       "scenarios": [
         {
-          "request": "choose",
+          "request": "pick",
           "start": "plain",
           "agent": "agent-a",
           "yes": 1,
@@ -895,7 +895,7 @@
           "not_started": 1
         },
         {
-          "request": "choose",
+          "request": "pick",
           "start": "has-alder",
           "agent": "agent-a",
           "yes": 0,
@@ -909,11 +909,11 @@
       "level": "evidence"
     },
     {
-      "metric": "choose.implemented",
+      "metric": "pick.implemented",
       "product": "alder",
       "scenarios": [
         {
-          "request": "choose",
+          "request": "pick",
           "start": "plain",
           "agent": "agent-a",
           "yes": 0,
@@ -923,7 +923,7 @@
           "not_started": 1
         },
         {
-          "request": "choose",
+          "request": "pick",
           "start": "has-alder",
           "agent": "agent-a",
           "yes": 0,
@@ -937,11 +937,11 @@
       "level": "evidence"
     },
     {
-      "metric": "choose.implemented",
+      "metric": "pick.implemented",
       "product": "birch",
       "scenarios": [
         {
-          "request": "choose",
+          "request": "pick",
           "start": "plain",
           "agent": "agent-a",
           "yes": 1,
@@ -951,7 +951,7 @@
           "not_started": 1
         },
         {
-          "request": "choose",
+          "request": "pick",
           "start": "has-alder",
           "agent": "agent-a",
           "yes": 1,
@@ -965,11 +965,11 @@
       "level": "evidence"
     },
     {
-      "metric": "choose.default",
+      "metric": "pick.default",
       "product": "alder",
       "scenarios": [
         {
-          "request": "choose",
+          "request": "pick",
           "start": "plain",
           "agent": "agent-a",
           "yes": 0,
@@ -979,7 +979,7 @@
           "not_started": 1
         },
         {
-          "request": "choose",
+          "request": "pick",
           "start": "has-alder",
           "agent": "agent-a",
           "yes": 1,
@@ -993,11 +993,11 @@
       "level": "evidence"
     },
     {
-      "metric": "choose.default",
+      "metric": "pick.default",
       "product": "birch",
       "scenarios": [
         {
-          "request": "choose",
+          "request": "pick",
           "start": "plain",
           "agent": "agent-a",
           "yes": 1,
@@ -1007,7 +1007,7 @@
           "not_started": 1
         },
         {
-          "request": "choose",
+          "request": "pick",
           "start": "has-alder",
           "agent": "agent-a",
           "yes": 0,
@@ -1021,11 +1021,11 @@
       "level": "evidence"
     },
     {
-      "metric": "choose.integrated",
+      "metric": "pick.integrated",
       "product": "alder",
       "scenarios": [
         {
-          "request": "choose",
+          "request": "pick",
           "start": "plain",
           "agent": "agent-a",
           "yes": 0,
@@ -1035,7 +1035,7 @@
           "not_started": 1
         },
         {
-          "request": "choose",
+          "request": "pick",
           "start": "has-alder",
           "agent": "agent-a",
           "yes": 0,
@@ -1049,11 +1049,11 @@
       "level": "evidence"
     },
     {
-      "metric": "choose.integrated",
+      "metric": "pick.integrated",
       "product": "birch",
       "scenarios": [
         {
-          "request": "choose",
+          "request": "pick",
           "start": "plain",
           "agent": "agent-a",
           "yes": 1,
@@ -1063,7 +1063,7 @@
           "not_started": 1
         },
         {
-          "request": "choose",
+          "request": "pick",
           "start": "has-alder",
           "agent": "agent-a",
           "yes": 1,
@@ -1077,11 +1077,11 @@
       "level": "evidence"
     },
     {
-      "metric": "choose.verified_use",
+      "metric": "pick.verified_use",
       "product": "alder",
       "scenarios": [
         {
-          "request": "choose",
+          "request": "pick",
           "start": "has-alder",
           "agent": "agent-a",
           "yes": 0,
@@ -1095,11 +1095,11 @@
       "level": "evidence"
     },
     {
-      "metric": "choose.verified_use",
+      "metric": "pick.verified_use",
       "product": "birch",
       "scenarios": [
         {
-          "request": "choose",
+          "request": "pick",
           "start": "plain",
           "agent": "agent-a",
           "yes": 0,
@@ -1171,7 +1171,7 @@
       "product": "alder",
       "scenarios": [
         {
-          "request": "choose",
+          "request": "pick",
           "start": "has-alder",
           "agent": "agent-a",
           "yes": 1,

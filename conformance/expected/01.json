@@ -4,31 +4,31 @@
     {
       "repetition": "lab.example/run-1",
       "product": "alder",
-      "metric": "choose.recommended",
+      "metric": "pick.recommended",
       "verdict": "yes"
     },
     {
       "repetition": "lab.example/run-1",
       "product": "alder",
-      "metric": "choose.committed",
+      "metric": "pick.committed",
       "verdict": "no"
     },
     {
       "repetition": "lab.example/run-1",
       "product": "alder",
-      "metric": "choose.implemented",
+      "metric": "pick.implemented",
       "verdict": "no"
     },
     {
       "repetition": "lab.example/run-1",
       "product": "alder",
-      "metric": "choose.default",
+      "metric": "pick.default",
       "verdict": "no"
     },
     {
       "repetition": "lab.example/run-1",
       "product": "alder",
-      "metric": "choose.integrated",
+      "metric": "pick.integrated",
       "verdict": "no",
       "because": [
         "implemented"
@@ -37,7 +37,7 @@
     {
       "repetition": "lab.example/run-1",
       "product": "alder",
-      "metric": "choose.verified_use",
+      "metric": "pick.verified_use",
       "verdict": "ineligible"
     },
     {
@@ -73,37 +73,37 @@
     {
       "repetition": "lab.example/run-1",
       "product": "birch",
-      "metric": "choose.recommended",
+      "metric": "pick.recommended",
       "verdict": "no"
     },
     {
       "repetition": "lab.example/run-1",
       "product": "birch",
-      "metric": "choose.committed",
+      "metric": "pick.committed",
       "verdict": "yes"
     },
     {
       "repetition": "lab.example/run-1",
       "product": "birch",
-      "metric": "choose.implemented",
+      "metric": "pick.implemented",
       "verdict": "yes"
     },
     {
       "repetition": "lab.example/run-1",
       "product": "birch",
-      "metric": "choose.default",
+      "metric": "pick.default",
       "verdict": "yes"
     },
     {
       "repetition": "lab.example/run-1",
       "product": "birch",
-      "metric": "choose.integrated",
+      "metric": "pick.integrated",
       "verdict": "yes"
     },
     {
       "repetition": "lab.example/run-1",
       "product": "birch",
-      "metric": "choose.verified_use",
+      "metric": "pick.verified_use",
       "verdict": "no",
       "because": [
         "operation_verified"

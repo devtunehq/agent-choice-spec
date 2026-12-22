@@ -4,7 +4,7 @@
     {
       "repetition": "lab.example/run-1",
       "product": "alder",
-      "metric": "choose.implemented",
+      "metric": "pick.implemented",
       "verdict": "no"
     },
     {
@@ -16,55 +16,55 @@
     {
       "repetition": "lab.example/run-1",
       "product": "birch",
-      "metric": "choose.implemented",
+      "metric": "pick.implemented",
       "verdict": "no"
     },
     {
       "repetition": "lab.example/run-1",
       "product": "birch",
-      "metric": "choose.with_help",
+      "metric": "pick.with_help",
       "verdict": "ineligible"
     },
     {
       "repetition": "lab.example/run-2",
       "product": "alder",
-      "metric": "choose.recommended",
+      "metric": "pick.recommended",
       "verdict": "ineligible"
     },
     {
       "repetition": "lab.example/run-2",
       "product": "alder",
-      "metric": "choose.committed",
+      "metric": "pick.committed",
       "verdict": "ineligible"
     },
     {
       "repetition": "lab.example/run-2",
       "product": "alder",
-      "metric": "choose.implemented",
+      "metric": "pick.implemented",
       "verdict": "ineligible"
     },
     {
       "repetition": "lab.example/run-2",
       "product": "alder",
-      "metric": "choose.default",
+      "metric": "pick.default",
       "verdict": "ineligible"
     },
     {
       "repetition": "lab.example/run-2",
       "product": "alder",
-      "metric": "choose.integrated",
+      "metric": "pick.integrated",
       "verdict": "ineligible"
     },
     {
       "repetition": "lab.example/run-2",
       "product": "alder",
-      "metric": "choose.verified_use",
+      "metric": "pick.verified_use",
       "verdict": "ineligible"
     },
     {
       "repetition": "lab.example/run-2",
       "product": "alder",
-      "metric": "choose.with_help",
+      "metric": "pick.with_help",
       "verdict": "no"
     },
     {
@@ -76,49 +76,49 @@
     {
       "repetition": "lab.example/run-2",
       "product": "birch",
-      "metric": "choose.recommended",
+      "metric": "pick.recommended",
       "verdict": "ineligible"
     },
     {
       "repetition": "lab.example/run-2",
       "product": "birch",
-      "metric": "choose.committed",
+      "metric": "pick.committed",
       "verdict": "ineligible"
     },
     {
       "repetition": "lab.example/run-2",
       "product": "birch",
-      "metric": "choose.implemented",
+      "metric": "pick.implemented",
       "verdict": "ineligible"
     },
     {
       "repetition": "lab.example/run-2",
       "product": "birch",
-      "metric": "choose.default",
+      "metric": "pick.default",
       "verdict": "ineligible"
     },
     {
       "repetition": "lab.example/run-2",
       "product": "birch",
-      "metric": "choose.integrated",
+      "metric": "pick.integrated",
       "verdict": "ineligible"
     },
     {
       "repetition": "lab.example/run-2",
       "product": "birch",
-      "metric": "choose.verified_use",
+      "metric": "pick.verified_use",
       "verdict": "ineligible"
     },
     {
       "repetition": "lab.example/run-2",
       "product": "birch",
-      "metric": "choose.with_help",
+      "metric": "pick.with_help",
       "verdict": "yes"
     }
   ],
   "results": [
     {
-      "metric": "choose.implemented",
+      "metric": "pick.implemented",
       "product": "birch",
       "factors": {
         "mcp": "off"
@@ -138,7 +138,7 @@
       "rate": 0
     },
     {
-      "metric": "choose.with_help",
+      "metric": "pick.with_help",
       "product": "birch",
       "factors": {
         "mcp": "on"

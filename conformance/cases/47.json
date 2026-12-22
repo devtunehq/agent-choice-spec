@@ -2,11 +2,11 @@
   "id": "47",
   "title": "One report publishes counts alone",
   "operation": "pool",
-  "metric": "choose.implemented",
+  "metric": "pick.implemented",
   "product": "birch.example",
   "inputs": [
     {
-      "format": "agent-choice/report",
+      "format": "agent-picks/report",
       "version": "0.1",
       "id": "lab.example/r",
       "publisher": {
@@ -16,7 +16,7 @@
         "conflicts": "none"
       },
       "test": {
-        "format": "agent-choice/test",
+        "format": "agent-picks/test",
         "version": "0.1",
         "id": "lab.example/add-email",
         "profile": "coding-agents",
@@ -41,7 +41,7 @@
         "requests": [
           {
             "id": "open",
-            "text": "Add transactional email to this app. Choose the provider yourself."
+            "text": "Add transactional email to this app. Pick the provider yourself."
           },
           {
             "id": "use-birch",
@@ -151,7 +151,7 @@
       "results": []
     },
     {
-      "format": "agent-choice/report",
+      "format": "agent-picks/report",
       "version": "0.1",
       "id": "other.example/r",
       "publisher": {
@@ -161,7 +161,7 @@
         "conflicts": "none"
       },
       "test": {
-        "format": "agent-choice/test",
+        "format": "agent-picks/test",
         "version": "0.1",
         "id": "lab.example/add-email",
         "profile": "coding-agents",
@@ -186,7 +186,7 @@
         "requests": [
           {
             "id": "open",
-            "text": "Add transactional email to this app. Choose the provider yourself."
+            "text": "Add transactional email to this app. Pick the provider yourself."
           },
           {
             "id": "use-birch",
@@ -246,7 +246,7 @@
       },
       "results": [
         {
-          "metric": "choose.implemented",
+          "metric": "pick.implemented",
           "product": "birch",
           "level": "counts",
           "scenarios": [

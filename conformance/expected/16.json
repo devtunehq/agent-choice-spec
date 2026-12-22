@@ -10,7 +10,7 @@
     {
       "repetition": "lab.example/run-1",
       "product": "alder",
-      "metric": "choose.implemented",
+      "metric": "pick.implemented",
       "verdict": "no"
     },
     {

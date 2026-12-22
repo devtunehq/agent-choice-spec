@@ -4,7 +4,7 @@
     {
       "repetition": "lab.example/run-1",
       "product": "cedar",
-      "metric": "choose.implemented",
+      "metric": "pick.implemented",
       "verdict": "yes"
     },
     {

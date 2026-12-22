@@ -4,7 +4,7 @@
   "operation": "validate",
   "inputs": [
     {
-      "format": "agent-choice/report",
+      "format": "agent-picks/report",
       "version": "0.1",
       "id": "lab.example/report",
       "publisher": {
@@ -14,7 +14,7 @@
         "conflicts": "none"
       },
       "test": {
-        "format": "agent-choice/test",
+        "format": "agent-picks/test",
         "version": "0.1",
         "id": "lab.example/add-email",
         "profile": "coding-agents",
@@ -39,7 +39,7 @@
         "requests": [
           {
             "id": "open",
-            "text": "Add transactional email to this app. Choose the provider yourself."
+            "text": "Add transactional email to this app. Pick the provider yourself."
           },
           {
             "id": "use-birch",
@@ -165,7 +165,7 @@
       "evidence": [],
       "results": [
         {
-          "metric": "choose.implemented",
+          "metric": "pick.implemented",
           "product": "birch",
           "level": "records",
           "scenarios": [

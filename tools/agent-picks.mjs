@@ -4,9 +4,9 @@ import { readFileSync } from 'node:fs';
 import { coverage, pool, productsOf, score } from './score.mjs';
 import { validate } from './validate.mjs';
 
-const USAGE = `node tools/agent-choice.mjs validate <file>...
-node tools/agent-choice.mjs score <report> [--json]
-node tools/agent-choice.mjs pool <metric> <product id> <report> <report>...`;
+const USAGE = `node tools/agent-picks.mjs validate <file>...
+node tools/agent-picks.mjs score <report> [--json]
+node tools/agent-picks.mjs pool <metric> <product id> <report> <report>...`;
 const [command, ...args] = process.argv.slice(2);
 const json = args.includes('--json');
 const rest = args.filter((a) => a !== '--json');

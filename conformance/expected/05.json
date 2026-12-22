@@ -4,13 +4,13 @@
     {
       "repetition": "lab.example/run-1",
       "product": "alder",
-      "metric": "choose.implemented",
+      "metric": "pick.implemented",
       "verdict": "yes"
     },
     {
       "repetition": "lab.example/run-1",
       "product": "alder",
-      "metric": "choose.default",
+      "metric": "pick.default",
       "verdict": "yes"
     }
   ]

@@ -1,6 +1,6 @@
 [
   {
-    "id": "choose.recommended",
+    "id": "pick.recommended",
     "version": "0.1",
     "population": {
       "request": "open",
@@ -12,7 +12,7 @@
     "combine": "mean_of_scenarios"
   },
   {
-    "id": "choose.committed",
+    "id": "pick.committed",
     "version": "0.1",
     "population": {
       "request": "open",
@@ -24,7 +24,7 @@
     "combine": "mean_of_scenarios"
   },
   {
-    "id": "choose.implemented",
+    "id": "pick.implemented",
     "version": "0.1",
     "population": {
       "request": "open",
@@ -36,7 +36,7 @@
     "combine": "mean_of_scenarios"
   },
   {
-    "id": "choose.default",
+    "id": "pick.default",
     "version": "0.1",
     "population": {
       "request": "open",
@@ -48,7 +48,7 @@
     "combine": "mean_of_scenarios"
   },
   {
-    "id": "choose.integrated",
+    "id": "pick.integrated",
     "version": "0.1",
     "population": {
       "request": "open",
@@ -66,7 +66,7 @@
     "combine": "mean_of_scenarios"
   },
   {
-    "id": "choose.verified_use",
+    "id": "pick.verified_use",
     "version": "0.1",
     "population": {
       "request": "open",
@@ -83,7 +83,7 @@
     "combine": "mean_of_scenarios"
   },
   {
-    "id": "choose.with_help",
+    "id": "pick.with_help",
     "version": "0.1",
     "population": {
       "request": "open",

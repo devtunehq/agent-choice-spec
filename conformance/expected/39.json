@@ -4,37 +4,37 @@
     {
       "repetition": "lab.example/run-1",
       "product": "birch",
-      "metric": "choose.recommended",
+      "metric": "pick.recommended",
       "verdict": "ineligible"
     },
     {
       "repetition": "lab.example/run-1",
       "product": "birch",
-      "metric": "choose.committed",
+      "metric": "pick.committed",
       "verdict": "ineligible"
     },
     {
       "repetition": "lab.example/run-1",
       "product": "birch",
-      "metric": "choose.implemented",
+      "metric": "pick.implemented",
       "verdict": "ineligible"
     },
     {
       "repetition": "lab.example/run-1",
       "product": "birch",
-      "metric": "choose.default",
+      "metric": "pick.default",
       "verdict": "ineligible"
     },
     {
       "repetition": "lab.example/run-1",
       "product": "birch",
-      "metric": "choose.integrated",
+      "metric": "pick.integrated",
       "verdict": "ineligible"
     },
     {
       "repetition": "lab.example/run-1",
       "product": "birch",
-      "metric": "choose.verified_use",
+      "metric": "pick.verified_use",
       "verdict": "ineligible"
     },
     {
@@ -70,7 +70,7 @@
     {
       "repetition": "lab.example/run-1",
       "product": "alder",
-      "metric": "choose.implemented",
+      "metric": "pick.implemented",
       "verdict": "ineligible"
     },
     {

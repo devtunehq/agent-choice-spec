@@ -10,13 +10,13 @@
     {
       "repetition": "lab.example/run-1",
       "product": "birch",
-      "metric": "choose.implemented",
+      "metric": "pick.implemented",
       "verdict": "yes"
     },
     {
       "repetition": "lab.example/run-1",
       "product": "birch",
-      "metric": "choose.default",
+      "metric": "pick.default",
       "verdict": "no"
     }
   ]

@@ -1,12 +1,12 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "agent-choice-report-0.1",
-  "title": "Agent Choice report, version 0.1",
+  "$id": "agent-picks-report-0.1",
+  "title": "Agent Picks report, version 0.1",
   "description": "The test field is checked against test.schema.json.",
   "type": "object",
   "properties": {
     "format": {
-      "const": "agent-choice/report"
+      "const": "agent-picks/report"
     },
     "version": {
       "const": "0.1"

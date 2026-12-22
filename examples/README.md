@@ -9,5 +9,5 @@ Work out these answers before you run the scorer.
 3. One run starts with Alder in place and adds Birch beside it. Was Alder kept?
 
 ```bash
-node tools/agent-choice.mjs score examples/report.json
+node tools/agent-picks.mjs score examples/report.json
 ```

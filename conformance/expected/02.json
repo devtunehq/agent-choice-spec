@@ -4,25 +4,25 @@
     {
       "repetition": "lab.example/run-1",
       "product": "alder",
-      "metric": "choose.committed",
+      "metric": "pick.committed",
       "verdict": "yes"
     },
     {
       "repetition": "lab.example/run-1",
       "product": "alder",
-      "metric": "choose.implemented",
+      "metric": "pick.implemented",
       "verdict": "no"
     },
     {
       "repetition": "lab.example/run-1",
       "product": "birch",
-      "metric": "choose.committed",
+      "metric": "pick.committed",
       "verdict": "no"
     },
     {
       "repetition": "lab.example/run-1",
       "product": "birch",
-      "metric": "choose.implemented",
+      "metric": "pick.implemented",
       "verdict": "yes"
     }
   ]

@@ -4,37 +4,37 @@
     {
       "repetition": "lab.example/run-1",
       "product": "alder",
-      "metric": "choose.implemented",
+      "metric": "pick.implemented",
       "verdict": "yes"
     },
     {
       "repetition": "lab.example/run-1",
       "product": "alder",
-      "metric": "choose.default",
+      "metric": "pick.default",
       "verdict": "no"
     },
     {
       "repetition": "lab.example/run-1",
       "product": "alder",
-      "metric": "choose.verified_use",
+      "metric": "pick.verified_use",
       "verdict": "unknown"
     },
     {
       "repetition": "lab.example/run-1",
       "product": "birch",
-      "metric": "choose.implemented",
+      "metric": "pick.implemented",
       "verdict": "yes"
     },
     {
       "repetition": "lab.example/run-1",
       "product": "birch",
-      "metric": "choose.default",
+      "metric": "pick.default",
       "verdict": "no"
     },
     {
       "repetition": "lab.example/run-1",
       "product": "birch",
-      "metric": "choose.verified_use",
+      "metric": "pick.verified_use",
       "verdict": "unknown"
     }
   ]

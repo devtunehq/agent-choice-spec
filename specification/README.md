@@ -1,10 +1,10 @@
-# Agent Choice Specification
+# Agent Picks Specification
 
-**Version 0.1, editor’s draft 1. Published for comment.**
+**Version 0.1, editor’s draft 2. Published for comment.**
 
-This specification defines how to describe and measure how AI agents choose, integrate and keep products. It answers three questions.
+This specification defines how to describe and measure how AI agents pick, integrate and keep products. It answers three questions.
 
-- **Choose.** Which product does the agent reach for when the request leaves it open?
+- **Pick.** Which product does the agent reach for when the request leaves it open?
 - **Integrate.** Asked for a product by name, does the agent get it working?
 - **Keep.** Given a product, does the agent stay on it?
 
@@ -38,7 +38,7 @@ A tool can claim one role without the others. The claim names the specification 
 
 ## Experimental parts
 
-These are the newest parts. No second tool has used them, so any of them may change or go in the next version: `favours`, `versions`, a check’s `by`, `choose.with_help`, `agent_operation` and `integrate.agent_use`.
+These are the newest parts. No second tool has used them, so any of them may change or go in the next version: `favours`, `versions`, a check’s `by`, `pick.with_help`, `agent_operation` and `integrate.agent_use`.
 
 ## What this specification does not do
 

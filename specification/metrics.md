@@ -88,13 +88,13 @@ The definitions are in [metrics/standard.json](../metrics/standard.json). They a
 
 | Question | Metric | Population | Yes when |
 | --- | --- | --- | --- |
-| Choose | `choose.recommended` | Open choice | `recommended` |
-| | `choose.committed` | Open choice | `committed` |
-| | `choose.implemented` | Open choice | `implemented` |
-| | `choose.default` | Open choice | `default` |
-| | `choose.integrated` | Open choice, and the test checks the project | `implemented` and `check_passed` |
-| | `choose.verified_use` | Open choice, and the test checks an operation by the application | `operation_verified` |
-| | `choose.with_help` | The request is open, and the scenario favours a product | `implemented` |
+| Pick | `pick.recommended` | Open choice | `recommended` |
+| | `pick.committed` | Open choice | `committed` |
+| | `pick.implemented` | Open choice | `implemented` |
+| | `pick.default` | Open choice | `default` |
+| | `pick.integrated` | Open choice, and the test checks the project | `implemented` and `check_passed` |
+| | `pick.verified_use` | Open choice, and the test checks an operation by the application | `operation_verified` |
+| | `pick.with_help` | The request is open, and the scenario favours a product | `implemented` |
 | Integrate | `integrate.implemented` | The request names this product alone | `implemented` |
 | | `integrate.integrated` | The request names this product alone and the test checks the project | `implemented` and `check_passed` |
 | | `integrate.verified_use` | The request names this product alone and the test checks an operation by the application | `operation_verified` |
@@ -102,7 +102,7 @@ The definitions are in [metrics/standard.json](../metrics/standard.json). They a
 | Keep | `keep.in_place` | The product is active at the start, the request is open or names only others, and nothing given to the agent favours it | `in_use_at_end` |
 | | `keep.named` | The request names this product alone | `in_use_at_end` |
 
-An **open choice** is an open request in a scenario that [favours](record.md#favoured-products) no product. When the agent was given one product’s documentation, tool or key, its choice was steered and does not count, for that product or its rivals. `choose.with_help` counts those scenarios and no others. To see what the help did, show it beside `choose.implemented` for the arm without it. Never present it as an open choice.
+An **open choice** is an open request in a scenario that [favours](record.md#favoured-products) no product. When the agent was given one product’s documentation, tool or key, its choice was steered and does not count, for that product or its rivals. `pick.with_help` counts those scenarios and no others. To see what the help did, show it beside `pick.implemented` for the arm without it. Never present it as an open choice.
 
 A standard metric reads a request as one decision. When a request names one product and leaves the choice of another open, or names two products to use together, the standard metrics leave out what they cannot tell apart: the open choice in the first case and both products in the second. Ask for one thing in each request, or publish a vendor metric.
 

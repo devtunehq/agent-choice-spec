@@ -3,7 +3,7 @@
   "pooled": true,
   "results": [
     {
-      "metric": "choose.implemented",
+      "metric": "pick.implemented",
       "product": "mail-1",
       "scenarios": [
         {

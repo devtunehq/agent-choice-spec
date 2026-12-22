@@ -6,7 +6,7 @@ Each document starts with `format` and `version`. A tool must refuse a `format` 
 
 ## Test
 
-`format` is `agent-choice/test`. A test holds what a second runner needs and nothing about how the first one works.
+`format` is `agent-picks/test`. A test holds what a second runner needs and nothing about how the first one works.
 
 | Field | Meaning |
 | --- | --- |
@@ -73,7 +73,7 @@ Two tests are the same test when their digests are equal. First replace every re
 
 ## Report
 
-`format` is `agent-choice/report`.
+`format` is `agent-picks/report`.
 
 | Field | Meaning |
 | --- | --- |

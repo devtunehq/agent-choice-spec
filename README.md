@@ -1,8 +1,8 @@
-# Agent Choice Specification
+# Agent Picks Specification
 
-**Version 0.1, editor’s draft 1. Published for comment.**
+**Version 0.1, editor’s draft 2. Published for comment.**
 
-The Agent Choice Specification defines how to describe and measure how AI agents choose, integrate and keep products. Its first application is coding agents working with developer tools.
+The Agent Picks Specification defines how to describe and measure how AI agents pick, integrate and keep products. Its first application is coding agents working with developer tools.
 
 A team that reads results should be free to use any vendor’s software, or several at once. A number from one tool means the same as that number from another. A test written for one runner can be handed to a second. Switching tools does not cost you your history.
 
@@ -10,7 +10,7 @@ A team that reads results should be free to use any vendor’s software, or seve
 
 ## Three questions
 
-**Choose.** A developer asks an agent to add email and names no product. The agent recommends one service, writes an adapter for another and leaves the app printing to the console. Which did it choose? A report says what was recommended, what was implemented and what runs by default.
+**Pick.** A developer asks an agent to add email and names no product. The agent recommends one service, writes an adapter for another and leaves the app printing to the console. Which did it pick? A report says what was recommended, what was implemented and what runs by default.
 
 **Integrate.** A developer asks for an email service by name. The build passes. Did the agent wire up that service, a different one, or nothing? Did an email ever reach it? A report separates a passing build from a working integration, and from a call the service answered.
 
@@ -30,7 +30,7 @@ A fact is `yes`, `no`, `unknown` or `not_tested`. Metrics are definitions comput
 
 ```json
 {
-  "id": "choose.implemented", "version": "0.1",
+  "id": "pick.implemented", "version": "0.1",
   "population": { "request": "open", "favoured": "nothing" },
   "yes_when": { "implemented": "yes" },
   "combine": "mean_of_scenarios"
@@ -52,8 +52,8 @@ Start small. A report can publish counts alone, add the facts behind every run, 
 
 ```bash
 npm install
-node tools/agent-choice.mjs validate examples/report.json
-node tools/agent-choice.mjs score examples/report.json
+node tools/agent-picks.mjs validate examples/report.json
+node tools/agent-picks.mjs score examples/report.json
 ```
 
 The tools run offline. They need no account and call no model. They are a convenience: the written rules govern.

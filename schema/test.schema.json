@@ -1,11 +1,11 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "agent-choice-test-0.1",
-  "title": "Agent Choice test, version 0.1",
+  "$id": "agent-picks-test-0.1",
+  "title": "Agent Picks test, version 0.1",
   "type": "object",
   "properties": {
     "format": {
-      "const": "agent-choice/test"
+      "const": "agent-picks/test"
     },
     "version": {
       "const": "0.1"

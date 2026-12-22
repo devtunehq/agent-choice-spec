@@ -6,7 +6,7 @@
   "product": "birch.example",
   "inputs": [
     {
-      "format": "agent-choice/report",
+      "format": "agent-picks/report",
       "version": "0.1",
       "id": "lab.example/r0",
       "publisher": {
@@ -16,7 +16,7 @@
         "conflicts": "none"
       },
       "test": {
-        "format": "agent-choice/test",
+        "format": "agent-picks/test",
         "version": "0.1",
         "id": "lab.example/add-email",
         "profile": "coding-agents",
@@ -41,7 +41,7 @@
         "requests": [
           {
             "id": "open",
-            "text": "Add transactional email to this app. Choose the provider yourself."
+            "text": "Add transactional email to this app. Pick the provider yourself."
           },
           {
             "id": "use-birch",
@@ -136,7 +136,7 @@
       ]
     },
     {
-      "format": "agent-choice/report",
+      "format": "agent-picks/report",
       "version": "0.1",
       "id": "lab.example/r1",
       "publisher": {
@@ -146,7 +146,7 @@
         "conflicts": "none"
       },
       "test": {
-        "format": "agent-choice/test",
+        "format": "agent-picks/test",
         "version": "0.1",
         "id": "lab.example/add-email",
         "profile": "coding-agents",
@@ -171,7 +171,7 @@
         "requests": [
           {
             "id": "open",
-            "text": "Add transactional email to this app. Choose the provider yourself."
+            "text": "Add transactional email to this app. Pick the provider yourself."
           },
           {
             "id": "use-birch",

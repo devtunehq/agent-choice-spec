@@ -20,7 +20,7 @@
     {
       "repetition": "lab.example/run-1",
       "product": "birch",
-      "metric": "choose.integrated",
+      "metric": "pick.integrated",
       "verdict": "ineligible"
     },
     {
