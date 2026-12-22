@@ -561,6 +561,9 @@
           "required": [
             "timeout_seconds"
           ]
+        },
+        "properties": {
+          "before": false
         }
       },
       "else": {

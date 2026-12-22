@@ -35,7 +35,9 @@ A test’s `scenarios` is a list of scopes. The test plans every scenario that a
 
 An agent that can read only one product’s documentation will use that product, even when the request names none. That is not a choice.
 
-`favours` must list every product in the test that anything given to the agent points to. That includes documentation, a tool or plugin, a credential, an instruction, an example, or a network that reaches one product’s site and not the others’. Giving the same help for a chosen few products favours those few. The request’s own text and the products already active in the starting project do not count, because `names` and `in_use` say so. An instruction file in the starting project that recommends a product does count.
+`favours` must list every product in the test that the agent was told to use or given help with. That includes the product’s documentation, a tool or plugin, a credential, an instruction, an example, or a network that reaches its site and not the others’. Giving the same help for a chosen few products favours those few.
+
+The request’s own text does not count, because `names` covers it. Neither does what comes with the starting project: its code, the products active in it, its packages and the documentation they carry. The test pins all of that. There are two exceptions. An instruction file that tells the agent to use a product favours it. So does a product’s documentation placed in the project for the agent to read.
 
 An empty list says the agent was given nothing of the kind. A `scoped` entry adds to it and never replaces it. Leave `favours` out of `access` when nobody knows. Every scenario is then `unknown`, whatever `scoped` says.
 
@@ -59,7 +61,7 @@ A source is `git` with a full `commit` of 40 or 64 lowercase hexadecimal charact
 
 ### Checks
 
-A `project` check runs a command, `run`, on what the agent left. An `operation` check watches for a named operation with a product, such as sending one email. Its `by` says who has to do it. `application`, the default, is the application the agent left. `agent` is the agent itself, during its run, as when the task is to get a key and make a first call. To ask both, write two checks. Each check has an `id`, a `type` and a `timeout_seconds`, which an operation by the agent may leave out. `before` says what the check does on the untouched project: `passes`, or `any` when it may fail there, as a test for the requested feature does. Without it the check must pass there first. An operation check has an `operation`, a plain statement of what success proves. `products`, `requests` and `starts` limit a check to the ones listed, so two starting projects can each have their own build. Without them the check covers everything. Several checks of one type may cover the same product in the same scenario.
+A `project` check runs a command, `run`, on what the agent left. An `operation` check watches for a named operation with a product, such as sending one email. Its `by` says who has to do it. `application`, the default, is the application the agent left. `agent` is the agent itself, during its run, as when the task is to get a key and make a first call. To ask both, write two checks. Each check has an `id`, a `type` and a `timeout_seconds`, which an operation by the agent may leave out. On a project check, `before` says what it does on the untouched project: `passes`, or `any` when it may fail there, as a test for the requested feature does. Without it the check must pass there first. An operation check has an `operation`, a plain statement of what success proves. `products`, `requests` and `starts` limit a check to the ones listed, so two starting projects can each have their own build. Without them the check covers everything. Several checks of one type may cover the same product in the same scenario.
 
 ### The digest of a test
 

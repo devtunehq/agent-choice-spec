@@ -439,6 +439,7 @@ export const INVALID = [
   bad(51, 'A report gives the version of something this specification does not define', 'reserved_name', (r) => { r.versions = [{ product: 'birch', of: 'website', version: '1' }]; }),
   bad(52, 'A project check says who performs it', 'schema', (t) => { t.checks[0].by = 'agent'; }, makeTest),
   bad(53, 'An operation by the application has no time limit', 'schema', (t) => { t.checks = [clone(SEND)]; delete t.checks[0].timeout_seconds; }, makeTest),
+  bad(54, 'An operation check says what it does before the agent starts', 'schema', (t) => { t.checks = [{ ...clone(SEND), before: 'any' }]; }, makeTest),
   // A withheld source is listed, so this one is valid.
   { n: 13, title: 'Withheld evidence that is listed is valid', operation: 'validate', inputs: [(() => { const r = good(); r.evidence = [{ id: 'e1', kind: 'transcript', access: 'withheld' }]; r.facts[0].evidence = ['e1']; return r; })()], expected: { errors: [] } },
 ];
